@@ -1,0 +1,6 @@
+comparison,subset,gt,models,metric,kind,n_images,resamples,point_estimate,ci_low_2_5,ci_high_97_5,share_le_0,reference_label,reference_mean
+v1_test_unseen_by_both_r1_minus_r2,v1_test_unseen_by_both,v1_test.json,r1_orig - r2_v1,mAP_cn,paired_diff,290,1000,0.027623,0.006701,0.047372,0.001000,,
+v2_test_unseen_by_both_r1_minus_r2,v2_test_unseen_by_both,v2_test.json,r1_orig - r2_v1,mAP_cn,paired_diff,258,1000,0.025458,0.006549,0.049201,0.003000,,
+orig_val_unseen_group_r1,orig_val_unseen_group,orig_val_union.json,r1_orig,mAP_cn,subset_value,857,1000,0.782290,0.763414,0.805672,,t1 seen_group mean,0.830692
+v1_test_mixed_r2_cn,v1_test_mixed,v1_test.json,r2_v1,mAP_cn,subset_value,260,1000,0.871594,0.855043,0.889009,,t5 not_mixed mean,0.761813
+v1_test_mixed_r2_n,v1_test_mixed,v1_test.json,r2_v1,mAP_n,subset_value,260,1000,0.889838,0.872498,0.906572,,t5 not_mixed mean,0.770309

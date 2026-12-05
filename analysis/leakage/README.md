@@ -48,3 +48,23 @@ All commands use `.venv/Scripts/python.exe` from the repository root.
 - **`t3_same_images.csv`**: Compares `r1_orig` and `r2_v1` on identical subsets of `v1_test` and `v2_test` (`all`, `seen_by_orig`, `seen_by_v1`, `unseen_by_both`) with a `seen_by_this_model` flag (`yes`, `no`, or `mixed`); `t3` `"all"` rows for `r1` are inflated by training-set overlap (95.1% on `v1_test`, 92.4% on `v2_test`), and `r2` on `v2_test` `"all"` is likewise mixed (49.4% overlap), so only `unseen_by_both` is leak-free for both models.
 - **`t4_missing_labels.csv`**: Shows the aggregate drop on `orig_val` caused solely by missing ground-truth boxes when switching from `orig_val.json` to `orig_val_union.json` across all 7,570 images; it does not separate seen from unseen images (which is broken down in `t1_seen_unseen.csv`).
 - **`t5_mixed.csv`**: Shows `r2_v1` performance (primarily `mAP_n`) on `v1_test` images containing both real and reflected boxes (`mixed`, 260 images) versus images with only one nature (`not_mixed`, 5,715 images); it does not measure `r1_orig` or capture cross-session generalization (which requires `v2`).
+
+## Report tables and dataset composition (`report_tables.py`)
+
+- **Reads**: `results/leakage/t0..t5_*.csv`, `RODD/annotations/instances_{train,val}2017.json`, `data_prep/splits/{v1,v2}/split.csv`, and `data_prep/splits/excluded_images.csv`.
+- **Writes**: `results/leakage/report/leakage_tables.md`, `results/leakage/report/composition.md`, `results/leakage/report/composition_source.csv`, `results/leakage/report/composition_splits.csv`, and `results/leakage/report/composition_orientation.csv`.
+- **Command**:
+  ```powershell
+  .venv/Scripts/python.exe analysis/leakage/report_tables.py
+  ```
+
+## Bootstrap confidence intervals (`bootstrap.py`)
+
+- **Reads**: `results/leakage/detections/<run>__<split>.json`, `datasets/gt/{v1_test,v2_test,orig_val_union}.json`, `results/leakage/subsets/{v1_test_unseen_by_both,v2_test_unseen_by_both,orig_val_unseen_group,v1_test_mixed}.txt`, and `results/leakage/{t1_seen_unseen,t3_same_images,t5_mixed}.csv` (for identity checks and fixed reference means). Scores via `evaluation/score.py:evaluate_coco`.
+- **Writes**: `results/leakage/report/bootstrap.csv` and `results/leakage/report/bootstrap.md`.
+- **Command**:
+  ```powershell
+  .venv/Scripts/python.exe analysis/leakage/bootstrap.py
+  ```
+  Pass `--resamples 20` for a quick verification run.
+- **Interpretation**: Each 95% bootstrap interval represents the range where the difference falls in 95% of resampled test sets (or where the subset mAP falls for single-subset intervals).
