@@ -1,0 +1,7 @@
+version,split,images,phone_real_boxes,phone_reflected_boxes,web_real_boxes,web_reflected_boxes,images_both_natures
+v1,train,11612,1065,8037,10377,0,1064
+v1,val,1932,81,1340,1838,0,81
+v1,test,5975,260,4016,5454,0,260
+v2,train,11517,289,8208,10871,0,289
+v2,val,2205,1117,2013,1381,0,1116
+v2,test,5797,0,3172,5417,0,0

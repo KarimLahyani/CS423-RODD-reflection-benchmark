@@ -1,0 +1,13 @@
+version,split,source,portrait,landscape,square
+v1,train,phone,119,7659,0
+v1,train,web,564,2090,1180
+v1,val,phone,22,1209,0
+v1,val,web,114,405,182
+v1,test,phone,90,3743,0
+v1,test,web,339,1221,582
+v2,train,phone,130,7742,0
+v2,train,web,501,2039,1105
+v2,val,phone,101,1877,0
+v2,val,web,49,116,62
+v2,test,phone,0,2992,0
+v2,test,web,467,1561,777
