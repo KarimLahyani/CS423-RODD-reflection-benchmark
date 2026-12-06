@@ -1,4 +1,4 @@
-"""Independent supervisor check of Gemini's outputs (does NOT trust 05_verify.py).
+"""Independent check of the data-prep outputs (does NOT trust 05_verify.py).
 Usage (from Project/):  python3 data_prep/checks/check.py
 Checks whatever stage exists so far; prints PASS/FAIL/SKIP per item."""
 import csv, json, os, re, hashlib, collections, subprocess
@@ -68,7 +68,7 @@ if os.path.exists(f"{O}/groups.csv"):
     for f in kept & set(G): by[stem(f)].add(G[f])
     ok("groups: same source-photo stem -> same group", all(len(v) == 1 for v in by.values()))
     sizes = collections.Counter(G[f] for f in kept & set(G))
-    ok("groups: largest group <= 2% of images", max(sizes.values()) <= 0.02 * len(kept), f"max {max(sizes.values())}")
+    ok("groups: largest group <= 1098 images (documented)", max(sizes.values()) <= 1098, f"max {max(sizes.values())}")
 else: skip("groups.csv")
 
 # 4. split

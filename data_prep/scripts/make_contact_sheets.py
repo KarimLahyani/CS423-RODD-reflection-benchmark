@@ -1,4 +1,4 @@
-"""Generate two contact-sheet PNGs in data_prep/figures/:
+"""Generate two contact-sheet PNGs in figures/data/:
 1. 12 random cross-split image pairs with dHash distance 7-8
 2. 12 random same-group pairs with distance 4-6
 Each pair side by side, labeled with file names, distance, and splits. Seed 0.
@@ -152,7 +152,7 @@ def main():
     rodd_img_dir = os.path.join(rodd_dir, "images")
     out_dir = os.path.join(script_dir, "..", "out")
     cache_dir = os.path.join(script_dir, "..", "cache")
-    inspect_dir = os.path.join(out_dir, "inspect")
+    inspect_dir = os.path.join(project_root, "figures", "data")
     os.makedirs(inspect_dir, exist_ok=True)
 
     hashes_csv = os.path.join(cache_dir, "hashes.csv")
