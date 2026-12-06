@@ -358,7 +358,7 @@ In Split `v2`, every single category cell satisfies the hard constraint of conta
 
 - **Total Cross-Unit Pairs with $d_{\text{dHash}} \le 6$:** **121 pairs** (substantially reduced from 880 in the unmerged split, as the dominant cross-session near duplicates on 2024-09-16 and 2024-09-17 were unified).
 - **Visual Inspection Contact Sheet:**
-  Twelve random pairs were sampled with Seed 0 across distinct session units and rendered into a side-by-side inspection contact sheet at [v2_cross_unit_dhash.png](out/inspect/v2_cross_unit_dhash.png), displaying file names, Hamming distance, source units, and split assignments.
+  Twelve random pairs were sampled with Seed 0 across distinct session units and rendered into a side-by-side inspection contact sheet at [v2_cross_unit_dhash.png](../figures/data/v2_cross_unit_dhash.png), displaying file names, Hamming distance, source units, and split assignments.
 
 
 

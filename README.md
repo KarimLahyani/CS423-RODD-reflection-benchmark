@@ -25,13 +25,22 @@ Both are ~60 / 10 / 30 train / val / test. Full numbers, method and limitations:
 ## Layout
 
 ```
-data_prep/
-  scripts/   01_hash_images → 02_merge → 03_group → 04_split → build_v2_split → 05_verify → 06_export_splits
-  checks/    independent checks (check.py for v1, check_v2.py for v2) + SHA-256 of the original annotation files
-  splits/    split definitions (CSV) and supporting tables (groups, sessions, excluded images, stats)
-  figures/   inspection sheets of near-duplicate / cross-split image pairs
-  REPORT.md  full data report
-docs/        project proposal
+RODD/             the authors' dataset (git-ignored); download from github.com/jirouvan/ROD
+data_prep/        building the clean splits
+  scripts/        01_hash_images → 02_merge → 03_group → 04_split → build_v2_split → 05_verify → 06_export_splits
+  checks/         independent checks (check.py for v1, check_v2.py for v2) + SHA-256 of the original annotation files
+  splits/         split definitions (CSV) and supporting tables (groups, sessions, excluded images, stats)
+  REPORT.md       full data report
+conversion/       export_yolo.py: splits → YOLO datasets in datasets/ (git-ignored)
+configs/          train.yaml: shared training settings
+colab/            train_colab.ipynb: trains the runs on a Colab GPU
+runs/             trained weights runs/<run>/weights/best.pt (git-ignored), used by predict_runs.py
+evaluation/       score.py (COCO scoring), make_gt.py, predict.py, test_score.py
+analysis/         leakage/: predict_runs.py → analyze.py → report_tables.py, bootstrap.py
+results/          leakage/: score tables, subsets, report tables (detections git-ignored)
+figures/          data/ (inspection sheets, label errors), leakage/ (result plots)
+docs/             project proposal
+requirements.txt  install with: pip install -r requirements.txt
 ```
 
 ## Reproduce
