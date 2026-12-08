@@ -1,0 +1,5 @@
+run,pairs_all_scores,images_with_pairs,pairs_at_conf,detections,detections_dropped,mAP_c_official,mAP_c_without_collapsed,gain,AP50_c_official,AP50_c_without_collapsed,gap_M10_minus_run,share_of_gap_from_collapsed
+r3_v2_s0_p50,612,586,97,53150,612,0.6236,0.6239,0.0002,0.7076,0.7090,0.0570,0.0036
+r3_v2_s1_p50,689,660,308,46265,689,0.6386,0.6417,0.0030,0.7122,0.7164,0.0420,0.0725
+r3_v2_s2_p50,417,399,126,37962,417,0.6457,0.6467,0.0010,0.7158,0.7173,0.0350,0.0284
+mean of 3 seeds,,,,,,0.6360,0.6374,0.0014,,,0.0447,0.0317

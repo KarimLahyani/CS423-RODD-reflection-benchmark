@@ -1,0 +1,9 @@
+run,experiment,model,dataset,seed,machine,gpu,minutes,git_commit,ultralytics_model,epochs_set,patience,epochs_run,best_epoch,best_val_mAP50_ultralytics,best_val_mAP50_95_ultralytics,status,note
+r3_v2_s0,R3,M20,v2,0,Colab (own account),not recorded,153.3,not recorded,yolov10s.pt,50,10,34,24,0.4712,0.3922,"early-stopped, not scored","stopped by patience 10 at epoch 34, best epoch 24; replaced by the _p50 rerun; weights not kept"
+r3_v2_s1,R3,M20,v2,1,Colab (own account),not recorded,50.8,not recorded,yolov10s.pt,50,10,11,1,0.4680,0.3766,"early-stopped, not scored","stopped by patience 10 at epoch 11, best epoch 1; replaced by the _p50 rerun; weights not kept"
+r3_v2_s2,R3,M20,v2,2,Colab (own account),not recorded,51.0,not recorded,yolov10s.pt,50,10,11,1,0.4654,0.3773,"early-stopped, not scored","stopped by patience 10 at epoch 11, best epoch 1; replaced by the _p50 rerun; weights not kept"
+r4_v2_s0,R4,M10,v2,0,Colab (own account),not recorded,49.9,not recorded,yolov10s.pt,50,10,11,1,0.6549,0.5277,"early-stopped, not scored","stopped by patience 10 at epoch 11, best epoch 1; replaced by the _p50 rerun; weights not kept"
+r3_v2_s0_p50,R3,M20,v2,0,Colab (own account),Tesla T4,219.8,64ea32f,yolov10s.pt,50,50,50,24,0.4712,0.3922,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)
+r3_v2_s1_p50,R3,M20,v2,1,Colab (own account),Tesla T4,221.5,64ea32f,yolov10s.pt,50,50,50,30,0.4777,0.4037,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)
+r3_v2_s2_p50,R3,M20,v2,2,Colab (own account),Tesla T4,220.7,64ea32f,yolov10s.pt,50,50,50,41,0.4843,0.4102,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)
+r4_v2_s0_p50,R4,M10,v2,0,Colab (own account),Tesla T4,220.7,64ea32f,yolov10s.pt,50,50,50,40,0.6300,0.5311,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)

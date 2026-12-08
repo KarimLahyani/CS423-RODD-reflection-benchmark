@@ -1,0 +1,90 @@
+[
+ {
+  "file_name": "imgA.jpg",
+  "category_id": 0,
+  "bbox": [
+   10,
+   10,
+   20,
+   20
+  ],
+  "score": 0.95
+ },
+ {
+  "file_name": "imgA.jpg",
+  "category_id": 0,
+  "bbox": [
+   52,
+   52,
+   20,
+   20
+  ],
+  "score": 0.6
+ },
+ {
+  "file_name": "imgB.jpg",
+  "category_id": 0,
+  "bbox": [
+   10,
+   10,
+   40,
+   30
+  ],
+  "score": 0.9
+ },
+ {
+  "file_name": "imgB.jpg",
+  "category_id": 0,
+  "bbox": [
+   12,
+   12,
+   40,
+   40
+  ],
+  "score": 0.4
+ },
+ {
+  "file_name": "imgB.jpg",
+  "category_id": 1,
+  "bbox": [
+   60,
+   10,
+   30,
+   20
+  ],
+  "score": 0.8
+ },
+ {
+  "file_name": "imgC.jpg",
+  "category_id": 0,
+  "bbox": [
+   20,
+   20,
+   30,
+   10
+  ],
+  "score": 0.7
+ },
+ {
+  "file_name": "imgC.jpg",
+  "category_id": 10,
+  "bbox": [
+   60,
+   60,
+   30,
+   30
+  ],
+  "score": 0.85
+ },
+ {
+  "file_name": "imgC.jpg",
+  "category_id": 1,
+  "bbox": [
+   0,
+   0,
+   10,
+   10
+  ],
+  "score": 0.3
+ }
+]

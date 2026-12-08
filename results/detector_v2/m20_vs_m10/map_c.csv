@@ -1,0 +1,4 @@
+model,mAP_c,mAP_c_sd,AP50_c,AP50_c_sd
+M20 (R3) mean of 3 seeds,0.6360,0.0113,0.7119,0.0041
+M20 (R3) seed 0,0.6236,,0.7076,
+M10 (R4) seed 0,0.6807,,0.7564,

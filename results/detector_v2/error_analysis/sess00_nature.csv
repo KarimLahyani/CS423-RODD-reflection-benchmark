@@ -1,0 +1,4 @@
+run,conf,mAP_n_sess00,AP50_n_sess00,mAP_n_rest,AP50_n_rest,sess00_real_gt,sess00_real_found_labelled_real,sess00_real_found_labelled_refl,sess00_real_missed,share_real_labelled_refl_of_all_real,share_real_labelled_refl_of_found_real,note
+r3_v2_s0_p50,0.2400,0.3574,0.4505,0.4296,0.5533,1117,555,164,398,0.1468,0.2281,v2 val result (val used for early stopping and threshold)
+r3_v2_s1_p50,0.1700,0.3657,0.4484,0.4566,0.5830,1117,560,170,387,0.1522,0.2329,v2 val result (val used for early stopping and threshold)
+r3_v2_s2_p50,0.1800,0.3709,0.4582,0.4586,0.5769,1117,562,254,301,0.2274,0.3113,v2 val result (val used for early stopping and threshold)

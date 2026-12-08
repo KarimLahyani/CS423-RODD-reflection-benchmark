@@ -1,0 +1,184 @@
+{
+ "images": [
+  {
+   "id": 0,
+   "file_name": "imgA.jpg",
+   "width": 100,
+   "height": 100
+  },
+  {
+   "id": 1,
+   "file_name": "imgB.jpg",
+   "width": 100,
+   "height": 100
+  },
+  {
+   "id": 2,
+   "file_name": "imgC.jpg",
+   "width": 100,
+   "height": 100
+  }
+ ],
+ "annotations": [
+  {
+   "id": 1,
+   "image_id": 0,
+   "category_id": 0,
+   "bbox": [
+    10,
+    10,
+    20,
+    20
+   ],
+   "area": 400,
+   "iscrowd": 0
+  },
+  {
+   "id": 2,
+   "image_id": 0,
+   "category_id": 10,
+   "bbox": [
+    50,
+    50,
+    20,
+    20
+   ],
+   "area": 400,
+   "iscrowd": 0
+  },
+  {
+   "id": 3,
+   "image_id": 1,
+   "category_id": 0,
+   "bbox": [
+    10,
+    10,
+    40,
+    40
+   ],
+   "area": 1600,
+   "iscrowd": 0
+  },
+  {
+   "id": 4,
+   "image_id": 1,
+   "category_id": 1,
+   "bbox": [
+    60,
+    10,
+    30,
+    30
+   ],
+   "area": 900,
+   "iscrowd": 0
+  },
+  {
+   "id": 5,
+   "image_id": 2,
+   "category_id": 0,
+   "bbox": [
+    20,
+    20,
+    30,
+    30
+   ],
+   "area": 900,
+   "iscrowd": 0
+  },
+  {
+   "id": 6,
+   "image_id": 2,
+   "category_id": 10,
+   "bbox": [
+    60,
+    60,
+    30,
+    30
+   ],
+   "area": 900,
+   "iscrowd": 0
+  }
+ ],
+ "categories": [
+  {
+   "id": 0,
+   "name": "bowlor"
+  },
+  {
+   "id": 1,
+   "name": "appleor"
+  },
+  {
+   "id": 2,
+   "name": "mouseor"
+  },
+  {
+   "id": 3,
+   "name": "keyboardor"
+  },
+  {
+   "id": 4,
+   "name": "bananaor"
+  },
+  {
+   "id": 5,
+   "name": "carrotor"
+  },
+  {
+   "id": 6,
+   "name": "cupor"
+  },
+  {
+   "id": 7,
+   "name": "orangeor"
+  },
+  {
+   "id": 8,
+   "name": "chairor"
+  },
+  {
+   "id": 9,
+   "name": "bookor"
+  },
+  {
+   "id": 10,
+   "name": "bowlmi"
+  },
+  {
+   "id": 11,
+   "name": "applemi"
+  },
+  {
+   "id": 12,
+   "name": "mousemi"
+  },
+  {
+   "id": 13,
+   "name": "keyboardmi"
+  },
+  {
+   "id": 14,
+   "name": "bananami"
+  },
+  {
+   "id": 15,
+   "name": "carrotmi"
+  },
+  {
+   "id": 16,
+   "name": "cupmi"
+  },
+  {
+   "id": 17,
+   "name": "orangemi"
+  },
+  {
+   "id": 18,
+   "name": "chairmi"
+  },
+  {
+   "id": 19,
+   "name": "bookmi"
+  }
+ ]
+}
