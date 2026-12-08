@@ -1,31 +1,31 @@
 id,image,file_name,session,error_type,gt_class,det_class,det_score,iou,gt_box_area_share,tag,second_tag,note
-f01,f01_wrong_nature.jpg,4a7271be-IMG_20240228_154057_2.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.895,0.97,0.0512,,,
-f02,f02_wrong_nature.jpg,79592913-IMG_20240123_162118_1.jpg,sess_03,wrong_nature,orange-refl,orange-real,0.436,0.98,0.0216,,,
-f03,f03_wrong_nature.jpg,327aa8d1-IMG_20240228_154057_3.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.534,0.95,0.0507,,,
-f04,f04_wrong_nature.jpg,4bfd83fb-IMG_20240228_154123_3.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.921,0.94,0.0375,,,
-f05,f05_wrong_nature.jpg,d1bbd179-IMG_20240228_154145.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.675,0.97,0.1225,,,
-f06,f06_wrong_nature.jpg,c0ed7ec5-IMG_20240123_162121_2.jpg,sess_03,wrong_nature,orange-refl,orange-real,0.870,0.99,0.0230,,,
-f07,f07_wrong_nature.jpg,16434087-IMG_20240228_154157_1.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.616,0.98,0.1020,,,
-f08,f08_wrong_nature.jpg,500f2756-IMG_20240228_153841.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.249,0.90,0.3835,,,
-f09,f09_wrong_category.jpg,5987b1d2-IMG_20240917_150837.jpg,sess_25,wrong_category,apple-refl,bowl-refl,0.653,0.72,0.0045,,,
-f10,f10_wrong_category.jpg,01b42cf6-IMG_20240123_161746_1.jpg,sess_03,wrong_category,cup-refl,book-refl,0.705,0.93,0.0611,,,
-f11,f11_wrong_category.jpg,c61c7262-IMG_20240917_150822_2.jpg,sess_25,wrong_category,apple-refl,orange-refl,0.702,0.81,0.0053,,,
-f12,f12_wrong_category.jpg,5813e7c2-IMG_20240917_150811_3.jpg,sess_25,wrong_category,apple-refl,orange-refl,0.256,0.86,0.0030,,,
-f13,f13_wrong_category.jpg,8277aa9c-bo40.jpg,web,wrong_category,cup-real,bowl-real,0.934,0.94,0.6271,,,
-f14,f14_wrong_category.jpg,eeb49101-IMG_20240228_153951_2.jpg,sess_11,wrong_category,mouse-refl,orange-refl,0.333,0.68,0.2007,,,
-f15,f15_missed.jpg,f6c7a8fe-carrot113.jpg,web,missed,carrot-real,,,,0.1036,,,
-f16,f16_missed.jpg,3ee80a1d-IMG_20240228_154415.jpg,sess_11,missed,book-refl,,,,0.2917,,,
-f17,f17_missed.jpg,2ce21d2b-IMG_20240123_155827.jpg,sess_02,missed,carrot-refl,,,,0.0129,,,
-f18,f18_missed.jpg,9019b01a-IMG_20240228_153902_2.jpg,sess_11,missed,mouse-refl,,,,0.4405,,,
-f19,f19_missed.jpg,7841ac0f-ange484.jpg,web,missed,orange-real,,,,0.0294,,,
-f20,f20_missed.jpg,5fc3c8a5-book1.jpg,web,missed,book-real,,,,0.3187,,,
-f21,f21_missed.jpg,416d5d2f-IMG_20240917_151135_3.jpg,sess_25,missed,chair-refl,,,,0.0080,,,
-f22,f22_missed.jpg,2559f5b5-IMG_20240228_154359_3.jpg,sess_11,missed,book-refl,,,,0.1766,,,
-f23,f23_missed.jpg,5fde88a4-bokbo30.jpg,web,missed,book-real,,,,0.0564,,,
-f24,f24_missed.jpg,5b0e135e-bokbo57.jpg,web,missed,book-real,,,,0.1128,,,
-f25,f25_poor_box.jpg,b67a274e-ange624.jpg,web,poor_box,,orange-real,0.920,0.12,,,,
-f26,f26_background.jpg,45553301-ange304.jpg,web,background,,orange-real,0.273,0.10,,,,
-f27,f27_background.jpg,8cd544be-bookbo80.jpg,web,background,,cup-real,0.896,0.01,,,,
-f28,f28_background.jpg,2d955fe2-ange244.jpg,web,background,,orange-real,0.413,0.00,,,,
-f29,f29_poor_box.jpg,46c5a1c5-appple264.jpg,web,poor_box,,apple-real,0.674,0.31,,,,
-f30,f30_poor_box.jpg,29c87c20-appple369.jpg,web,poor_box,,apple-real,0.353,0.16,,,,
+f01,f01_wrong_nature.jpg,4a7271be-IMG_20240228_154057_2.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.895,0.97,0.0512,mirror,,"full-frame mirror, no mirror edge visible; only cue is the mirrored text on the box"
+f02,f02_wrong_nature.jpg,79592913-IMG_20240123_162118_1.jpg,sess_03,wrong_nature,orange-refl,orange-real,0.436,0.98,0.0216,mirror,,
+f03,f03_wrong_nature.jpg,327aa8d1-IMG_20240228_154057_3.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.534,0.95,0.0507,mirror,,same full-frame mirror setup as f01 (mirrored text)
+f04,f04_wrong_nature.jpg,4bfd83fb-IMG_20240228_154123_3.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.921,0.94,0.0375,mirror,,same full-frame mirror setup as f01 (mirrored text)
+f05,f05_wrong_nature.jpg,d1bbd179-IMG_20240228_154145.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.675,0.97,0.1225,mirror,,same full-frame mirror setup as f01
+f06,f06_wrong_nature.jpg,c0ed7ec5-IMG_20240123_162121_2.jpg,sess_03,wrong_nature,orange-refl,orange-real,0.870,0.99,0.0230,mirror,,part of the real table visible in front of the mirror
+f07,f07_wrong_nature.jpg,16434087-IMG_20240228_154157_1.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.616,0.98,0.1020,mirror,,same full-frame mirror setup as f01
+f08,f08_wrong_nature.jpg,500f2756-IMG_20240228_153841.jpg,sess_11,wrong_nature,mouse-refl,mouse-real,0.249,0.90,0.3835,mirror,,"full-frame mirror (mirrored text/logo); blurry and hazy, very close-up; model unsure (0.25, just above T = 0.24)"
+f09,f09_wrong_category.jpg,5987b1d2-IMG_20240917_150837.jpg,sess_25,wrong_category,apple-refl,bowl-refl,0.653,0.72,0.0045,water,small_object,reflection takes on the water's colour; object hard to identify even by eye
+f10,f10_wrong_category.jpg,01b42cf6-IMG_20240123_161746_1.jpg,sess_03,wrong_category,cup-refl,book-refl,0.705,0.93,0.0611,mirror,,reflected cup predicted as a reflected book
+f11,f11_wrong_category.jpg,c61c7262-IMG_20240917_150822_2.jpg,sess_25,wrong_category,apple-refl,orange-refl,0.702,0.81,0.0053,water,small_object,reflection takes on the water's colour; object hard to identify even by eye
+f12,f12_wrong_category.jpg,5813e7c2-IMG_20240917_150811_3.jpg,sess_25,wrong_category,apple-refl,orange-refl,0.256,0.86,0.0030,water,small_object,reflection takes on the water's colour; object hard to identify even by eye
+f13,f13_wrong_category.jpg,8277aa9c-bo40.jpg,web,wrong_category,cup-real,bowl-real,0.934,0.94,0.6271,other,,"label error: object is a bowl (file name bo40 = bowl), GT says cup; the model's ""bowl"" is correct"
+f14,f14_wrong_category.jpg,eeb49101-IMG_20240228_153951_2.jpg,sess_11,wrong_category,mouse-refl,orange-refl,0.333,0.68,0.2007,mirror,,"full-frame mirror; blurry mouse, predicted as a reflected orange"
+f15,f15_missed.jpg,f6c7a8fe-carrot113.jpg,web,missed,carrot-real,,,,0.1036,other,,not a real photo: artificial/rendered carrot with a water-splash effect
+f16,f16_missed.jpg,3ee80a1d-IMG_20240228_154415.jpg,sess_11,missed,book-refl,,,,0.2917,mirror,,full-frame mirror; blurry image
+f17,f17_missed.jpg,2ce21d2b-IMG_20240123_155827.jpg,sess_02,missed,carrot-refl,,,,0.0129,mirror,,part of the real table visible in front of the mirror; reflected carrot not detected at all
+f18,f18_missed.jpg,9019b01a-IMG_20240228_153902_2.jpg,sess_11,missed,mouse-refl,,,,0.4405,mirror,,full-frame mirror; blurry mouse
+f19,f19_missed.jpg,7841ac0f-ange484.jpg,web,missed,orange-real,,,,0.0294,identical_objects,,"many oranges together; the basket handle runs through the middle of the GT orange, splitting it in two"
+f20,f20_missed.jpg,5fc3c8a5-book1.jpg,web,missed,book-real,,,,0.3187,identical_objects,,"open notebook standing upright in front of the other books, partly hiding them"
+f21,f21_missed.jpg,416d5d2f-IMG_20240917_151135_3.jpg,sess_25,missed,chair-refl,,,,0.0080,water,,"label error: green box is the real stool/chair on the pond edge, labelled reflected; the actual reflection is the grey box; same scene as IMG_20240917_151131"
+f22,f22_missed.jpg,2559f5b5-IMG_20240228_154359_3.jpg,sess_11,missed,book-refl,,,,0.1766,mirror,,full-frame mirror; blurry book
+f23,f23_missed.jpg,5fde88a4-bokbo30.jpg,web,missed,book-real,,,,0.0564,other,,not a real photo: rendered open book with a glowing effect from the middle
+f24,f24_missed.jpg,5b0e135e-bokbo57.jpg,web,missed,book-real,,,,0.1128,identical_objects,,"books stacked on top of each other, each a different size"
+f25,f25_poor_box.jpg,b67a274e-ange624.jpg,web,poor_box,,orange-real,0.920,0.12,,identical_objects,,"GT is one box around the whole pile of oranges; the model boxed a single orange, so IoU is only 0.12"
+f26,f26_background.jpg,45553301-ange304.jpg,web,background,,orange-real,0.273,0.10,,other,identical_objects,missing label: the model found a real orange (cut off at the top edge) that has no GT box; only some oranges in the image are labelled
+f27,f27_background.jpg,8cd544be-bookbo80.jpg,web,background,,cup-real,0.896,0.01,,other,,missing label: the coffee cup has no GT box (grey boxes are only the books); the model's cup-real detection and box are correct
+f28,f28_background.jpg,2d955fe2-ange244.jpg,web,background,,orange-real,0.413,0.00,,other,identical_objects,missing label: the model found a real orange in the basket that has no GT box; most oranges in the image are not labelled
+f29,f29_poor_box.jpg,46c5a1c5-appple264.jpg,web,poor_box,,apple-real,0.674,0.31,,identical_objects,,
+f30,f30_poor_box.jpg,29c87c20-appple369.jpg,web,poor_box,,apple-real,0.353,0.16,,other,,"sliced apple, each slice shifted slightly above the one below; box doesn't fit the whole object"

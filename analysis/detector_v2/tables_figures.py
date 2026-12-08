@@ -15,10 +15,18 @@ Tables -> results/detector_v2/report/  (each as .md and .csv)
   t6_nature_2x2           per category: real/reflected GT x real/reflected label (R3 seed 0, v2 test)
   t7_sess00               mAP_n on sess_00 vs rest of v2 val; real sess_00 boxes labelled reflected
   t8_chair_reflected      chair-reflected per split and session
-  t9_failure_tags         counts of the hand tags (only once tagging_sheet.csv has tags)
+  t9_failure_tags         counts of the hand tags of the 30 sampled failures, per error type
+  t10_annotation_issues   sampled failures whose hand note reports a ground-truth problem
+                          (note starts with "label error" or "missing label")
 Figures -> figures/detector_v2/
   per_category_map_c.png        mAP_c per category: M20 mean +- SD vs M10 (v2 test)
   per_category_real_vs_refl.png AP (IoU .50:.95) per category for real and reflected, M20 mean +- SD
+  failure_examples.png          one tagged failure per (first tag, error type) pair: the lowest id of each
+                                pair, so the examples follow a fixed rule and are not picked by hand.
+                                Uses the drawn images in error_analysis/failures_to_tag/ (written by
+                                error_analysis_failures_to_tag.py; kept out of git), data table f3.
+
+t9, t10 and failure_examples.png are built only once tagging_sheet.csv has tags (filled in by hand).
 
 Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/tables_figures.py
 """
@@ -163,26 +171,56 @@ def simple_csv_table(src, name, title, notes=(), keep=None, rename=None):
     write_table(name, title, header, [[cell(r[c]) for c in cols] for r in rows], notes)
 
 
-def t9_tags():
-    sheet = RES / "error_analysis" / "failures_to_tag" / "tagging_sheet.csv"
-    rows = read_csv(sheet)
-    tagged = [r for r in rows if r["tag"].strip()]
-    if not tagged:
-        return f"t9 skipped: {sheet.name} has no tags yet"
-    cnt = collections.Counter()
-    by_type = collections.defaultdict(collections.Counter)
-    for r in tagged:
+TAG_DIR = RES / "error_analysis" / "failures_to_tag"
+TAGS = ["mirror", "glass_or_window", "water", "curved_surface", "identical_objects", "small_object", "other"]
+ERROR_TYPES = ["wrong_nature", "wrong_category", "missed", "poor_box", "background"]
+GT_PROBLEM = ("label error", "missing label")
+
+
+def tagged_sheet():
+    rows = read_csv(TAG_DIR / "tagging_sheet.csv")
+    if not any(r["tag"].strip() for r in rows):
+        return None
+    for r in rows:
+        assert r["tag"].strip(), f"{r['id']} has no tag"
         for t in (r["tag"], r["second_tag"]):
-            t = t.strip()
-            if t:
-                cnt[t] += 1
-                by_type[r["error_type"]][t] += 1
-    types = sorted(by_type)
-    header = ["tag", "total"] + types
-    out = [[t, n] + [by_type[ty][t] for ty in types] for t, n in cnt.most_common()]
+            assert t.strip() in TAGS + [""], f"{r['id']}: unknown tag {t!r}"
+        assert r["error_type"] in ERROR_TYPES, f"{r['id']}: unknown error type {r['error_type']}"
+    return rows
+
+
+def t9_tags(rows):
+    first = collections.Counter(r["tag"] for r in rows)
+    second = collections.Counter(r["second_tag"] for r in rows if r["second_tag"].strip())
+    by_type = collections.defaultdict(collections.Counter)
+    for r in rows:
+        for t in {r["tag"], r["second_tag"]} - {""}:
+            by_type[r["error_type"]][t] += 1
+    n_type = collections.Counter(r["error_type"] for r in rows)
+    order = sorted(TAGS, key=lambda t: (-(first[t] + second[t]), TAGS.index(t)))
+    header = ["tag", "first tag", "second tag", "any"] + [f"{ty} (n={n_type[ty]})" for ty in ERROR_TYPES]
+    out = [[t, first[t], second[t], first[t] + second[t]] + [by_type[ty][t] for ty in ERROR_TYPES] for t in order]
+    out.append(["failures", len(rows), sum(second.values()), len(rows)] + [n_type[ty] for ty in ERROR_TYPES])
+    n_gt = sum(r["note"].strip().lower().startswith(GT_PROBLEM) for r in rows)
     write_table("t9_failure_tags", "Hand tags of 30 sampled failures (R3 seed 0, v2 test)", header, out,
-                [f"{len(tagged)} of {len(rows)} failures tagged; a failure can carry two tags."])
-    return f"t9 written ({len(tagged)} tagged)"
+                ["Sample: 30 failures at T from v2 val, random seed 0, at most one per image "
+                 "(analysis/detector_v2/error_analysis_failures_to_tag.py); tags given by hand.",
+                 "A failure has one first tag and at most one second tag; error-type columns count a failure once "
+                 "per tag it carries.",
+                 "Tags were chosen by looking at each image; they describe the scene, not a measured cause.",
+                 f"{n_gt} of {len(rows)} notes report a ground-truth problem (t10_annotation_issues)."])
+    return f"t9 written ({len(rows)} tagged)"
+
+
+def t10_annotation_issues(rows):
+    issues = [r for r in rows if r["note"].strip().lower().startswith(GT_PROBLEM)]
+    write_table("t10_annotation_issues", "Sampled failures whose hand note reports a ground-truth problem",
+                ["id", "file_name", "session", "error_type", "gt_class", "det_class", "det_score", "note"],
+                [[r["id"], r["file_name"], r["session"], r["error_type"], r["gt_class"], r["det_class"],
+                  r["det_score"], r["note"].replace("|", "/")] for r in issues],
+                [f"{len(issues)} of {len(rows)} sampled failures; notes are hand-written (tagging_sheet.csv). "
+                 "The ground truth is not corrected: these stay counted as failures in all scores."])
+    return f"t10 written ({len(issues)} issues)"
 
 
 # ---------------- figures ----------------
@@ -250,6 +288,78 @@ def fig_real_vs_refl():
                   f"{statistics.mean(refl[c]):.3f}", f"{statistics.stdev(refl[c]):.3f}"] for c in order])
 
 
+def short_type(t):
+    return t.replace("_", " ")
+
+
+def fig_failure_examples(rows):
+    from PIL import Image
+    T = load(RES / "scores" / f"{M20[0]}__v2_val.json")["conf"]
+    pick = {}
+    for r in sorted(rows, key=lambda r: r["id"]):
+        pick.setdefault((r["tag"], r["error_type"]), r)
+    ex = sorted(pick.values(), key=lambda r: (ERROR_TYPES.index(r["error_type"]), TAGS.index(r["tag"]), r["id"]))
+    assert 8 <= len(ex) <= 12, f"{len(ex)} examples; the figure is laid out for 8-12"
+    missing = [r["image"] for r in ex if not (TAG_DIR / r["image"]).exists()]
+    if missing:
+        return f"failure_examples.png skipped: drawn images missing ({missing[:3]}...)"
+
+    def framed(path, aspect=1.25):
+        """Centre the image on a white frame of one fixed aspect, so all panels have the same size."""
+        im = Image.open(path).convert("RGB")
+        w, h = im.size
+        fw, fh = (w, round(w / aspect)) if w / h >= aspect else (round(h * aspect), h)
+        out = Image.new("RGB", (fw, fh), "white")
+        out.paste(im, ((fw - w) // 2, (fh - h) // 2))
+        return out
+
+    cols = 4
+    nrows = -(-(len(ex) + 1) // cols)
+    fig, axes = plt.subplots(nrows, cols, figsize=(12, 2.95 * nrows), dpi=200,
+                             gridspec_kw={"wspace": 0.06, "hspace": 0.32})
+    axes = axes.ravel()
+    for ax, r in zip(axes, ex):
+        ax.imshow(framed(TAG_DIR / r["image"]))
+        ax.axis("off")
+        tags = r["tag"] + (f" + {r['second_tag']}" if r["second_tag"].strip() else "")
+        if r["error_type"] in ("wrong_nature", "wrong_category"):
+            what = f"GT {r['gt_class']} → {r['det_class']} ({float(r['det_score']):.2f})"
+        elif r["error_type"] == "missed":
+            what = f"GT {r['gt_class']}: not detected"
+        else:
+            what = f"{r['det_class']} ({float(r['det_score']):.2f}), best IoU {float(r['iou']):.2f}"
+        flag = "  · GT problem" if r["note"].strip().lower().startswith(GT_PROBLEM) else ""
+        ax.set_title(f"{r['id']}  {short_type(r['error_type'])}  [{tags}]", loc="left", fontsize=9,
+                     color=TEXT_1, pad=14)
+        ax.text(0, 1.012, what + flag, transform=ax.transAxes, fontsize=8, color=TEXT_2, va="bottom")
+    for ax in axes[len(ex):]:
+        ax.axis("off")
+    key = axes[len(ex)]
+    key.text(0.02, 1.0,
+             "How to read\n\n"
+             "green box: ground-truth box of the failure\n"
+             "red box: the detection (class, score)\n"
+             "grey boxes: other ground-truth boxes\n\n"
+             f"Model r3_v2_s0_p50 (M20, seed 0), v2 test,\nT = {T} (fixed on v2 val).\n\n"
+             "One example per (first tag, error type):\nthe lowest id of each pair.\n"
+             "[tags] are hand tags; 'GT problem' = the hand\nnote reports a wrong or missing GT label.",
+             transform=key.transAxes, va="top", fontsize=8, color=TEXT_1, linespacing=1.4)
+    fig.suptitle("Failure examples of R3 seed 0 on v2 test, grouped by error type", x=0.01, y=0.985, ha="left",
+                 fontsize=12, color=TEXT_1)
+    fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.9)
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / "failure_examples.png", facecolor="white")
+    plt.close(fig)
+    write_table("f3_failure_examples_data", "Data of figures/detector_v2/failure_examples.png",
+                ["id", "file_name", "session", "error_type", "gt_class", "det_class", "det_score", "iou",
+                 "tag", "second_tag", "note"],
+                [[r[c].replace("|", "/") for c in ["id", "file_name", "session", "error_type", "gt_class",
+                                                   "det_class", "det_score", "iou", "tag", "second_tag", "note"]]
+                 for r in ex],
+                [f"{len(ex)} examples of the 30 tagged failures: one per (first tag, error type) pair, lowest id."])
+    return f"failure_examples.png written ({len(ex)} examples)"
+
+
 def main():
     t1_runs()
     results_table("test", "t2_v2_test_results", "Results on v2 test (scored once; T fixed on v2 val)",
@@ -273,9 +383,16 @@ def main():
     simple_csv_table(RES / "error_analysis" / "chair_reflected.csv", "t8_chair_reflected",
                      "Chair-reflected boxes by split and session (R3 seed 0; outcomes at T from v2 val)",
                      ["Counts are GT boxes except the 'images' column. Notes: results/detector_v2/error_analysis/chair_reflected_notes.md."])
-    print(t9_tags())
+    tags = tagged_sheet()
+    if tags is None:
+        print("t9, t10, failure_examples.png skipped: tagging_sheet.csv has no tags yet")
+    else:
+        print(t9_tags(tags))
+        print(t10_annotation_issues(tags))
     fig_map_c()
     fig_real_vs_refl()
+    if tags is not None:
+        print(fig_failure_examples(tags))
     print(f"tables -> {REP}\nfigures -> {FIG}")
 
 
