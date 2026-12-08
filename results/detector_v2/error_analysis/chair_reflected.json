@@ -1,0 +1,47 @@
+{
+  "run": "r3_v2_s0_p50",
+  "threshold": 0.24,
+  "per_class_AP50": {
+    "val": {
+      "chair-real": 0.8045657351571769,
+      "chair-refl": 0.7796456210493956
+    },
+    "test": {
+      "chair-real": 0.9491035196393327,
+      "chair-refl": 0.00045303281115591774
+    }
+  },
+  "outcomes": {
+    "val": {
+      "sess_04": {
+        "correct": 162,
+        "missed": 86
+      }
+    },
+    "test": {
+      "sess_25": {
+        "labelled book-refl": 2,
+        "missed": 220
+      },
+      "sess_02": {
+        "missed": 14
+      },
+      "sess_03": {
+        "missed": 1
+      }
+    }
+  },
+  "dets_labelled_chair_refl": {
+    "val": {
+      "correct": 162,
+      "on book-refl": 3,
+      "poor_box": 9,
+      "background": 12
+    },
+    "test": {
+      "on mouse-refl": 1,
+      "poor_box": 9,
+      "background": 2
+    }
+  }
+}

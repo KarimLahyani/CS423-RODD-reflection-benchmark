@@ -1,0 +1,38 @@
+{
+  "session_mapping": "all sessions match sessions.csv image counts and splits",
+  "images_per_session": {
+    "sess_10": 1124,
+    "sess_16": 523,
+    "sess_11": 1131,
+    "web": 6677,
+    "sess_03": 601,
+    "sess_18": 1223,
+    "sess_21": 913,
+    "sess_17": 263,
+    "sess_08": 559,
+    "sess_07": 1008,
+    "sess_09": 1090,
+    "sess_05": 230,
+    "sess_23": 203,
+    "sess_25": 344,
+    "sess_20": 753,
+    "sess_00": 1117,
+    "sess_01": 289,
+    "sess_24": 162,
+    "sess_04": 239,
+    "sess_13": 87,
+    "sess_19": 403,
+    "sess_02": 232,
+    "sess_15": 99,
+    "sess_22": 211,
+    "sess_12": 24,
+    "sess_14": 13,
+    "sess_06": 1
+  },
+  "images_with_both_natures": {
+    "v2_val": 1116,
+    "v2_test": 0
+  },
+  "run": "r3_v2_s0_p50",
+  "threshold": 0.24
+}

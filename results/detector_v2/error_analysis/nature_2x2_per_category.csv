@@ -1,0 +1,11 @@
+category,gt_real__det_real,gt_real__det_refl,gt_refl__det_real,gt_refl__det_refl,real_gt_labelled_refl_share,refl_gt_labelled_real_share
+bowl,117,0,5,34,0.0000,0.1282
+apple,364,0,0,0,0.0000,
+mouse,192,0,264,1,0.0000,0.9962
+keyboard,242,0,1,113,0.0000,0.0088
+banana,464,0,117,208,0.0000,0.3600
+carrot,866,0,40,96,0.0000,0.2941
+cup,471,0,3,303,0.0000,0.0098
+orange,1136,0,51,224,0.0000,0.1855
+chair,294,0,0,0,0.0000,
+book,455,1,0,380,0.0022,0.0000

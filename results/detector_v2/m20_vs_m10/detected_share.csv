@@ -1,0 +1,5 @@
+model,run,conf,real_gt,real_detected,real_share,reflected_gt,reflected_detected,reflected_share,reflected_detected_labelled_reflected,reflected_share_labelled_reflected,real_detected_labelled_reflected
+M10 (R4),r4_v2_s0_p50,0.1600,5417,4767,0.8800,3172,2213,0.6977,,,
+M20 (R3),r3_v2_s0_p50,0.2400,5417,4602,0.8495,3172,1844,0.5813,1305,0.4114,1
+M20 (R3),r3_v2_s1_p50,0.1700,5417,4802,0.8865,3172,1890,0.5958,1523,0.4801,0
+M20 (R3),r3_v2_s2_p50,0.1800,5417,4783,0.8830,3172,1801,0.5678,1371,0.4322,0
