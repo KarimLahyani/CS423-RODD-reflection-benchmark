@@ -1,0 +1,253 @@
+{
+  "dataset": "v1",
+  "task": "nature from whole image, boxes painted grey, 64x64 HOG",
+  "images_used": {
+    "train": 10548,
+    "val": 1851,
+    "test": 5715
+  },
+  "chosen_C": 0.01,
+  "val_macro_f1_per_C": {
+    "0.01": 0.9049913192959251,
+    "0.1": 0.8998376623376623,
+    "1": 0.8988584883166428,
+    "10": 0.8977665384138016
+  },
+  "majority_class": "reflected",
+  "val": {
+    "svm": {
+      "n": 1851,
+      "n_real": 701,
+      "n_reflected": 1150,
+      "accuracy": 0.9108589951377634,
+      "macro_f1": 0.9049913192959251
+    },
+    "majority": {
+      "n": 1851,
+      "n_real": 701,
+      "n_reflected": 1150,
+      "accuracy": 0.6212857914640735,
+      "macro_f1": 0.3832055981339553
+    },
+    "portrait": {
+      "svm": {
+        "n": 135,
+        "n_real": 114,
+        "n_reflected": 21,
+        "accuracy": 0.9555555555555556,
+        "macro_f1": 0.921389751552795
+      },
+      "majority": {
+        "n": 135,
+        "n_real": 114,
+        "n_reflected": 21,
+        "accuracy": 0.15555555555555556,
+        "macro_f1": 0.1346153846153846
+      }
+    },
+    "landscape": {
+      "svm": {
+        "n": 1534,
+        "n_real": 405,
+        "n_reflected": 1129,
+        "accuracy": 0.9126466753585397,
+        "macro_f1": 0.8891714113181504
+      },
+      "majority": {
+        "n": 1534,
+        "n_real": 405,
+        "n_reflected": 1129,
+        "accuracy": 0.7359843546284224,
+        "macro_f1": 0.42395794217048444
+      }
+    },
+    "square": {
+      "svm": {
+        "n": 182,
+        "n_real": 182,
+        "n_reflected": 0,
+        "accuracy": 0.8626373626373627,
+        "macro_f1": 0.4631268436578171
+      },
+      "majority": {
+        "n": 182,
+        "n_real": 182,
+        "n_reflected": 0,
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    },
+    "phone_all": {
+      "svm": {
+        "n": 1150,
+        "n_real": 0,
+        "n_reflected": 1150,
+        "accuracy": 0.9330434782608695,
+        "macro_f1": 0.48268106162843005
+      }
+    },
+    "phone_portrait": {
+      "svm": {
+        "n": 21,
+        "n_real": 0,
+        "n_reflected": 21,
+        "accuracy": 0.9523809523809523,
+        "macro_f1": 0.4878048780487805
+      }
+    },
+    "phone_landscape": {
+      "svm": {
+        "n": 1129,
+        "n_real": 0,
+        "n_reflected": 1129,
+        "accuracy": 0.9326837909654562,
+        "macro_f1": 0.48258478460128323
+      }
+    },
+    "web_all": {
+      "svm": {
+        "n": 701,
+        "n_real": 701,
+        "n_reflected": 0,
+        "accuracy": 0.8744650499286734,
+        "macro_f1": 0.4665144596651446
+      }
+    },
+    "web_portrait": {
+      "svm": {
+        "n": 114,
+        "n_real": 114,
+        "n_reflected": 0,
+        "accuracy": 0.956140350877193,
+        "macro_f1": 0.48878923766816146
+      }
+    },
+    "web_landscape": {
+      "svm": {
+        "n": 405,
+        "n_real": 405,
+        "n_reflected": 0,
+        "accuracy": 0.8567901234567902,
+        "macro_f1": 0.46143617021276595
+      }
+    }
+  },
+  "test": {
+    "svm": {
+      "n": 5715,
+      "n_real": 2142,
+      "n_reflected": 3573,
+      "accuracy": 0.9119860017497813,
+      "macro_f1": 0.9073224350186366
+    },
+    "majority": {
+      "n": 5715,
+      "n_real": 2142,
+      "n_reflected": 3573,
+      "accuracy": 0.6251968503937008,
+      "macro_f1": 0.3846899224806202
+    },
+    "portrait": {
+      "svm": {
+        "n": 428,
+        "n_real": 339,
+        "n_reflected": 89,
+        "accuracy": 0.8621495327102804,
+        "macro_f1": 0.7825034667493518
+      },
+      "majority": {
+        "n": 428,
+        "n_real": 339,
+        "n_reflected": 89,
+        "accuracy": 0.20794392523364486,
+        "macro_f1": 0.172147001934236
+      }
+    },
+    "landscape": {
+      "svm": {
+        "n": 4705,
+        "n_real": 1221,
+        "n_reflected": 3484,
+        "accuracy": 0.9137088204038257,
+        "macro_f1": 0.8926221767529707
+      },
+      "majority": {
+        "n": 4705,
+        "n_real": 1221,
+        "n_reflected": 3484,
+        "accuracy": 0.7404888416578108,
+        "macro_f1": 0.4254487727439248
+      }
+    },
+    "square": {
+      "svm": {
+        "n": 582,
+        "n_real": 582,
+        "n_reflected": 0,
+        "accuracy": 0.9347079037800687,
+        "macro_f1": 0.48312611012433393
+      },
+      "majority": {
+        "n": 582,
+        "n_real": 582,
+        "n_reflected": 0,
+        "accuracy": 0.0,
+        "macro_f1": 0.0
+      }
+    },
+    "phone_all": {
+      "svm": {
+        "n": 3573,
+        "n_real": 0,
+        "n_reflected": 3573,
+        "accuracy": 0.9087601455359642,
+        "macro_f1": 0.476099706744868
+      }
+    },
+    "phone_portrait": {
+      "svm": {
+        "n": 89,
+        "n_real": 0,
+        "n_reflected": 89,
+        "accuracy": 0.6179775280898876,
+        "macro_f1": 0.3819444444444444
+      }
+    },
+    "phone_landscape": {
+      "svm": {
+        "n": 3484,
+        "n_real": 0,
+        "n_reflected": 3484,
+        "accuracy": 0.9161882893226176,
+        "macro_f1": 0.4781306171360096
+      }
+    },
+    "web_all": {
+      "svm": {
+        "n": 2142,
+        "n_real": 2142,
+        "n_reflected": 0,
+        "accuracy": 0.9173669467787114,
+        "macro_f1": 0.4784514243973703
+      }
+    },
+    "web_portrait": {
+      "svm": {
+        "n": 339,
+        "n_real": 339,
+        "n_reflected": 0,
+        "accuracy": 0.9262536873156342,
+        "macro_f1": 0.48085758039816234
+      }
+    },
+    "web_landscape": {
+      "svm": {
+        "n": 1221,
+        "n_real": 1221,
+        "n_reflected": 0,
+        "accuracy": 0.9066339066339066,
+        "macro_f1": 0.47551546391752575
+      }
+    }
+  }
+}
