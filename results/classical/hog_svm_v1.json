@@ -1,0 +1,635 @@
+{
+  "dataset": "v1",
+  "method": "HOG + linear SVM on ground-truth boxes (not comparable to YOLO detection scores)",
+  "protocol": "fit on train, choose C on val, score once on test (no refit)",
+  "eval_split": "test",
+  "C_selected_by": "macro F1 on the tuning set",
+  "settings": {
+    "crop": "tight ground-truth box, grey, resized to 64x64 (aspect ratio not kept)",
+    "hog": {
+      "orientations": 9,
+      "pixels_per_cell": [
+        8,
+        8
+      ],
+      "cells_per_block": [
+        2,
+        2
+      ],
+      "block_norm": "L2-Hys"
+    },
+    "feature_length": 1764,
+    "svm": "sklearn LinearSVC (squared hinge, L2, dual=False; one-vs-rest for >2 classes) after StandardScaler",
+    "C_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "seed": 0
+  },
+  "counts": {
+    "fit": {
+      "boxes": 19479,
+      "real": 11442,
+      "reflected": 8037
+    },
+    "tune": {
+      "boxes": 3259,
+      "real": 1919,
+      "reflected": 1340
+    },
+    "test": {
+      "boxes": 9730,
+      "real": 5714,
+      "reflected": 4016
+    }
+  },
+  "images_turned_by_exif": {},
+  "limit": 0,
+  "versions": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.6.1",
+    "scikit-image": "0.25.2",
+    "Pillow": "13.0.0"
+  },
+  "tasks": {
+    "category": {
+      "chosen_C": 0.01,
+      "C_search_on_tuning_set": {
+        "0.01": {
+          "macro_f1": 0.5374,
+          "accuracy": 0.5431,
+          "converged": true,
+          "fit_seconds": 168.5
+        },
+        "0.1": {
+          "macro_f1": 0.5054,
+          "accuracy": 0.5097,
+          "converged": true,
+          "fit_seconds": 215.6
+        },
+        "1.0": {
+          "macro_f1": 0.4843,
+          "accuracy": 0.487,
+          "converged": true,
+          "fit_seconds": 1214.7
+        },
+        "10.0": {
+          "macro_f1": 0.4736,
+          "accuracy": 0.4735,
+          "converged": true,
+          "fit_seconds": 3855.7
+        }
+      },
+      "svm": {
+        "n": 9730,
+        "accuracy": 0.5984,
+        "macro_f1": 0.602,
+        "per_class": {
+          "bowl": {
+            "precision": 0.6246,
+            "recall": 0.5758,
+            "f1": 0.5992,
+            "support": 653
+          },
+          "apple": {
+            "precision": 0.4625,
+            "recall": 0.4688,
+            "f1": 0.4656,
+            "support": 881
+          },
+          "mouse": {
+            "precision": 0.6468,
+            "recall": 0.6399,
+            "f1": 0.6433,
+            "support": 661
+          },
+          "keyboard": {
+            "precision": 0.6318,
+            "recall": 0.6792,
+            "f1": 0.6546,
+            "support": 720
+          },
+          "banana": {
+            "precision": 0.5452,
+            "recall": 0.5587,
+            "f1": 0.5518,
+            "support": 929
+          },
+          "carrot": {
+            "precision": 0.5843,
+            "recall": 0.6291,
+            "f1": 0.6059,
+            "support": 1526
+          },
+          "cup": {
+            "precision": 0.6978,
+            "recall": 0.6382,
+            "f1": 0.6667,
+            "support": 948
+          },
+          "orange": {
+            "precision": 0.5983,
+            "recall": 0.6134,
+            "f1": 0.6058,
+            "support": 1697
+          },
+          "chair": {
+            "precision": 0.7481,
+            "recall": 0.6711,
+            "f1": 0.7075,
+            "support": 748
+          },
+          "book": {
+            "precision": 0.5289,
+            "recall": 0.5109,
+            "f1": 0.5197,
+            "support": 967
+          }
+        }
+      },
+      "majority": {
+        "n": 9730,
+        "accuracy": 0.1744,
+        "macro_f1": 0.0297,
+        "per_class": {
+          "bowl": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 653
+          },
+          "apple": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 881
+          },
+          "mouse": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 661
+          },
+          "keyboard": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 720
+          },
+          "banana": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 929
+          },
+          "carrot": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1526
+          },
+          "cup": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 948
+          },
+          "orange": {
+            "precision": 0.1744,
+            "recall": 1.0,
+            "f1": 0.297,
+            "support": 1697
+          },
+          "chair": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 748
+          },
+          "book": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 967
+          }
+        },
+        "guess": "orange"
+      }
+    },
+    "nature": {
+      "chosen_C": 0.01,
+      "C_search_on_tuning_set": {
+        "0.01": {
+          "macro_f1": 0.7774,
+          "accuracy": 0.7871,
+          "converged": true,
+          "fit_seconds": 26.2
+        },
+        "0.1": {
+          "macro_f1": 0.7695,
+          "accuracy": 0.7785,
+          "converged": true,
+          "fit_seconds": 32.9
+        },
+        "1.0": {
+          "macro_f1": 0.7682,
+          "accuracy": 0.7769,
+          "converged": true,
+          "fit_seconds": 33.2
+        },
+        "10.0": {
+          "macro_f1": 0.7678,
+          "accuracy": 0.7766,
+          "converged": true,
+          "fit_seconds": 33.2
+        }
+      },
+      "svm": {
+        "n": 9730,
+        "accuracy": 0.8026,
+        "macro_f1": 0.7935,
+        "per_class": {
+          "real": {
+            "precision": 0.8133,
+            "recall": 0.8616,
+            "f1": 0.8367,
+            "support": 5714
+          },
+          "reflected": {
+            "precision": 0.7849,
+            "recall": 0.7186,
+            "f1": 0.7503,
+            "support": 4016
+          }
+        },
+        "nature": {
+          "real": {
+            "precision": 0.8133,
+            "recall": 0.8616,
+            "f1": 0.8367,
+            "support": 5714
+          },
+          "reflected": {
+            "precision": 0.7849,
+            "recall": 0.7186,
+            "f1": 0.7503,
+            "support": 4016
+          }
+        }
+      },
+      "majority": {
+        "n": 9730,
+        "accuracy": 0.5873,
+        "macro_f1": 0.37,
+        "per_class": {
+          "real": {
+            "precision": 0.5873,
+            "recall": 1.0,
+            "f1": 0.74,
+            "support": 5714
+          },
+          "reflected": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4016
+          }
+        },
+        "nature": {
+          "real": {
+            "precision": 0.5873,
+            "recall": 1.0,
+            "f1": 0.74,
+            "support": 5714
+          },
+          "reflected": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4016
+          }
+        },
+        "guess": "real"
+      }
+    },
+    "both": {
+      "chosen_C": 0.01,
+      "C_search_on_tuning_set": {
+        "0.01": {
+          "macro_f1": 0.5032,
+          "accuracy": 0.5091,
+          "converged": true,
+          "fit_seconds": 282.9
+        },
+        "0.1": {
+          "macro_f1": 0.461,
+          "accuracy": 0.4612,
+          "converged": true,
+          "fit_seconds": 459.2
+        },
+        "1.0": {
+          "macro_f1": 0.4409,
+          "accuracy": 0.4419,
+          "converged": false,
+          "fit_seconds": 6060.7
+        },
+        "10.0": {
+          "macro_f1": 0.4274,
+          "accuracy": 0.4317,
+          "converged": false,
+          "fit_seconds": 10359.9
+        }
+      },
+      "svm": {
+        "n": 9730,
+        "accuracy": 0.5728,
+        "macro_f1": 0.5748,
+        "per_class": {
+          "bowlor": {
+            "precision": 0.348,
+            "recall": 0.3607,
+            "f1": 0.3543,
+            "support": 219
+          },
+          "appleor": {
+            "precision": 0.3501,
+            "recall": 0.3071,
+            "f1": 0.3272,
+            "support": 521
+          },
+          "mouseor": {
+            "precision": 0.6039,
+            "recall": 0.5641,
+            "f1": 0.5833,
+            "support": 273
+          },
+          "keyboardor": {
+            "precision": 0.6486,
+            "recall": 0.7412,
+            "f1": 0.6918,
+            "support": 371
+          },
+          "bananaor": {
+            "precision": 0.4551,
+            "recall": 0.4258,
+            "f1": 0.44,
+            "support": 512
+          },
+          "carrotor": {
+            "precision": 0.5332,
+            "recall": 0.5712,
+            "f1": 0.5515,
+            "support": 1124
+          },
+          "cupor": {
+            "precision": 0.6306,
+            "recall": 0.6257,
+            "f1": 0.6281,
+            "support": 521
+          },
+          "orangeor": {
+            "precision": 0.5594,
+            "recall": 0.5989,
+            "f1": 0.5785,
+            "support": 1274
+          },
+          "chairor": {
+            "precision": 0.7343,
+            "recall": 0.6931,
+            "f1": 0.7131,
+            "support": 303
+          },
+          "bookor": {
+            "precision": 0.5167,
+            "recall": 0.5201,
+            "f1": 0.5184,
+            "support": 596
+          },
+          "bowlmi": {
+            "precision": 0.6437,
+            "recall": 0.6037,
+            "f1": 0.6231,
+            "support": 434
+          },
+          "applemi": {
+            "precision": 0.6071,
+            "recall": 0.7083,
+            "f1": 0.6538,
+            "support": 360
+          },
+          "mousemi": {
+            "precision": 0.646,
+            "recall": 0.6727,
+            "f1": 0.6591,
+            "support": 388
+          },
+          "keyboardmi": {
+            "precision": 0.5297,
+            "recall": 0.5616,
+            "f1": 0.5452,
+            "support": 349
+          },
+          "bananami": {
+            "precision": 0.6524,
+            "recall": 0.6571,
+            "f1": 0.6547,
+            "support": 417
+          },
+          "carrotmi": {
+            "precision": 0.5889,
+            "recall": 0.5025,
+            "f1": 0.5423,
+            "support": 402
+          },
+          "cupmi": {
+            "precision": 0.6923,
+            "recall": 0.5902,
+            "f1": 0.6372,
+            "support": 427
+          },
+          "orangemi": {
+            "precision": 0.6627,
+            "recall": 0.6596,
+            "f1": 0.6611,
+            "support": 423
+          },
+          "chairmi": {
+            "precision": 0.6852,
+            "recall": 0.636,
+            "f1": 0.6597,
+            "support": 445
+          },
+          "bookmi": {
+            "precision": 0.4845,
+            "recall": 0.4636,
+            "f1": 0.4738,
+            "support": 371
+          }
+        },
+        "nature": {
+          "real": {
+            "precision": 0.8608,
+            "recall": 0.8757,
+            "f1": 0.8682,
+            "support": 5714
+          },
+          "reflected": {
+            "precision": 0.8187,
+            "recall": 0.7986,
+            "f1": 0.8085,
+            "support": 4016
+          }
+        },
+        "nature_accuracy": 0.8439,
+        "category_accuracy": 0.6154
+      },
+      "majority": {
+        "n": 9730,
+        "accuracy": 0.1309,
+        "macro_f1": 0.0116,
+        "per_class": {
+          "bowlor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 219
+          },
+          "appleor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 521
+          },
+          "mouseor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 273
+          },
+          "keyboardor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 371
+          },
+          "bananaor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 512
+          },
+          "carrotor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1124
+          },
+          "cupor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 521
+          },
+          "orangeor": {
+            "precision": 0.1309,
+            "recall": 1.0,
+            "f1": 0.2316,
+            "support": 1274
+          },
+          "chairor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 303
+          },
+          "bookor": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 596
+          },
+          "bowlmi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 434
+          },
+          "applemi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 360
+          },
+          "mousemi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 388
+          },
+          "keyboardmi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 349
+          },
+          "bananami": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 417
+          },
+          "carrotmi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 402
+          },
+          "cupmi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 427
+          },
+          "orangemi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 423
+          },
+          "chairmi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 445
+          },
+          "bookmi": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 371
+          }
+        },
+        "nature": {
+          "real": {
+            "precision": 0.5873,
+            "recall": 1.0,
+            "f1": 0.74,
+            "support": 5714
+          },
+          "reflected": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 4016
+          }
+        },
+        "nature_accuracy": 0.5873,
+        "category_accuracy": 0.1744,
+        "guess": "orangeor"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+run,dataset,seed,machine,gpu,svm_fit_minutes,git_commit,c_grid,notes
+hog_svm_orig,orig,0,Google Colab,T4,307,,0.01 0.1 1 10,scored on orig val; C=0.01 chosen for all three targets
+hog_svm_v1,v1,0,Google Colab,T4,379,,0.01 0.1 1 10,scored on v1 test; C=0.01 chosen for all three targets
+hog_svm_v2,v2,0,Google Colab,T4,26,,0.001 0.01 0.1,scored on v2 test; C=0.001 chosen for all three targets
+shortcut_test_v1,v1,0,Google Colab,T4,,,0.01 0.1 1 10,whole image with boxes painted grey; scored on v1 test; C=0.01
+shortcut_test_v2,v2,0,Google Colab,T4,,,0.01 0.1 1 10,whole image with boxes painted grey; scored on v2 test; C=1
+context_hog,v1 v2,0,Google Colab,T4,,,0.01 0.1 1 10,tight / x1.5 / x2 crops with HOG; scored on v1 and v2 test
+context_resnet,v1 v2,0,Google Colab,T4,,,0.01 0.1 1 10,tight / x1.5 / x2 crops with ImageNet ResNet-18 features; scored on v1 and v2 test

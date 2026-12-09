@@ -1,0 +1,3 @@
+dataset,object visible acc (boxes),object visible macro F1,object visible majority acc,object hidden acc (images),object hidden macro F1,object hidden majority acc
+v1,0.8026,0.7935,0.5873,0.912,0.9073,0.6252
+v2,0.7208,0.6584,0.6307,0.8948,0.8946,0.5161
