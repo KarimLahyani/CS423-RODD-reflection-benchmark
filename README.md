@@ -39,7 +39,6 @@ evaluation/       score.py (COCO scoring), make_gt.py, predict.py, test_score.py
 analysis/         leakage/: predict_runs.py → analyze.py → report_tables.py, bootstrap.py
 results/          leakage/: score tables, subsets, report tables (detections git-ignored)
 figures/          data/ (inspection sheets, label errors), leakage/ (result plots)
-docs/             project proposal
 requirements.txt  install with: pip install -r requirements.txt
 ```
 
