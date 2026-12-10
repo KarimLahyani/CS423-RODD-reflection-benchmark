@@ -1,0 +1,9 @@
+{
+  "original_byte_identical_groups": 2941,
+  "original_byte_identical_groups_in_train_and_val": 1426,
+  "v1_cross_split_pairs": 103359784,
+  "v1_cross_split_shared_sha256": 0,
+  "v1_cross_split_pairs_dhash_le_6": 0,
+  "v1_cross_split_pairs_dhash_7_or_8": 1102,
+  "v1_cross_split_pairs_dhash_7_to_10": 5211
+}

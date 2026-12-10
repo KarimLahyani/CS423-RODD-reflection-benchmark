@@ -34,18 +34,19 @@ Both are ~60 / 10 / 30 train / val / test. Full numbers, method and limitations:
 RODD/             the authors' dataset (git-ignored); download from github.com/jirouvan/ROD
 data_prep/        building the clean splits
   scripts/        01_hash_images → 02_merge → 03_group → 04_split → build_v2_split → 05_verify → 06_export_splits
-  checks/         independent checks (check.py for v1, check_v2.py for v2) + SHA-256 of the original annotation files
+  checks/         independent checks (check.py for v1, check_v2.py for v2), audit_counts.py (duplicate counts)
+                  + SHA-256 of the original annotation files
   splits/         split definitions (CSV) and supporting tables (groups, sessions, excluded images, stats)
   REPORT.md       full data report
 conversion/       export_yolo.py: splits → YOLO datasets in datasets/ (git-ignored)
 configs/          train.yaml: shared YOLO training settings
-colab/            train_colab.ipynb: trains the orig and v1 runs on a Colab GPU
+colab/            train_colab.ipynb: trains YOLO runs on a Colab GPU (all runs were trained on Colab)
 runs/             trained weights runs/<run>/weights/best.pt (git-ignored)
 evaluation/       make_gt.py, predict.py (model → detections), score.py (detections → scores), test_score.py
 baselines/
   hog_svm/        hog_svm.py: HOG + linear SVM on the ground-truth boxes (orig, v1, v2)
 analysis/
-  leakage/        predict_runs.py → analyze.py → report_tables.py, bootstrap.py
+  leakage/        predict_runs.py → analyze.py → report_tables.py, bootstrap.py, mosaic_switch.py
   detector_v2/    M20 vs M10, error analysis, hand check of score.py, report tables and figures
   classical/      shortcut.py (object hidden), context_crops.py (tight vs enlarged boxes),
                   classical_experiments_colab.ipynb (runs all classical steps on Colab)
@@ -76,6 +77,7 @@ All commands run from the repository root.
    python data_prep/scripts/06_export_splits.py
    python data_prep/checks/check.py
    python data_prep/checks/check_v2.py
+   python data_prep/checks/audit_counts.py
    ```
    Generated COCO files go to `data_prep/out/` (git-ignored, regenerable).
 4. YOLO datasets and ground truth for scoring (compare the printed label hashes with
@@ -86,9 +88,11 @@ All commands run from the repository root.
    python evaluation/test_score.py
    ```
 5. Training: every run is `YOLO("yolov10s.pt").train(cfg="configs/train.yaml", data=..., seed=...)`
-   (50 epochs, SGD, patience 10). [`colab/train_colab.ipynb`](colab/train_colab.ipynb) does this for
-   `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}` (20 classes on orig and v1) and resumes after a disconnect.
-   The v2 runs, `r3_v2_s{0,1,2}_p50` (20 classes) and `r4_v2_s0_p50` (10 classes), add `patience=50`:
+   (50 epochs, SGD, patience 10). All runs were trained on a Colab T4 with
+   [`colab/train_colab.ipynb`](colab/train_colab.ipynb), which resumes after a disconnect; its `RUNS` list
+   holds `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}` (20 classes on orig and v1). For the v2 runs,
+   `r3_v2_s{0,1,2}_p50` (20 classes) and `r4_v2_s0_p50` (10 classes, `datasets/v2/10class`), add them to
+   `RUNS` and pass `patience=50`:
    with patience 10 three of the four first v2 runs stopped after 11 epochs. All runs, kept and not,
    are listed in `results/leakage/runs.csv` and `results/detector_v2/runs.csv`.
 6. Detections and scores for one model: `evaluation/predict.py` then `evaluation/score.py`
@@ -99,6 +103,7 @@ All commands run from the repository root.
    python analysis/leakage/analyze.py --detections results/leakage/detections
    python analysis/leakage/bootstrap.py
    python analysis/leakage/report_tables.py
+   python analysis/leakage/mosaic_switch.py
    ```
    Details: [`analysis/leakage/README.md`](analysis/leakage/README.md).
 8. Detector on v2: run `evaluation/predict.py` for the four v2 runs on v2 val and test, writing
