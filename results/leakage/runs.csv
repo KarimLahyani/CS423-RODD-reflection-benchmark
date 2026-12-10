@@ -1,0 +1,7 @@
+run,experiment,model,dataset,seed,machine,gpu,minutes,git_commit,ultralytics_version,epochs_set,patience,epochs_run,best_epoch,best_val_mAP50_ultralytics,best_val_mAP50_95_ultralytics,finished_utc,status
+r1_orig_s0,R1,M20,orig,0,Colab,Tesla T4,315.0,not recorded,8.4.216,50,10,44,34,0.760,0.663,2026-11-23T21:57Z,used
+r1_orig_s1,R1,M20,orig,1,Colab,Tesla T4,296.9,not recorded,8.4.216,50,10,45,35,0.758,0.661,2026-11-24T12:07Z,used
+r1_orig_s2,R1,M20,orig,2,Colab,Tesla T4,275.6,not recorded,8.4.216,50,10,41,31,0.760,0.660,2026-11-24T20:24Z,used
+r2_v1_s0,R2,M20,v1,0,Colab,Tesla T4,237.5,not recorded,8.4.216,50,10,50,47,0.898,0.755,2026-11-24T08:01Z,used
+r2_v1_s1,R2,M20,v1,1,Colab,Tesla T4,221.0,not recorded,8.4.216,50,10,49,39,0.892,0.752,2026-11-24T16:11Z,used
+r2_v1_s2,R2,M20,v1,2,Colab,Tesla T4,223.0,not recorded,8.4.216,50,10,50,40,0.894,0.746,2026-11-25T00:32Z,used

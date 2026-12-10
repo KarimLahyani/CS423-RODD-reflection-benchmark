@@ -39,6 +39,50 @@ TABLE_FILES = (
     "t5_mixed.csv",
 )
 
+# What each table shows and what it does not show, printed under the table.
+TABLE_NOTES = {
+    "t0_val_check": (
+        "Shows: `score.py` scores each model on its own validation split (R1 0.652 on orig val, "
+        "R2 0.734 on v1 val), as a sanity check of the detections files.",
+        "Does not show: leakage. The two validation sets are different images, and orig val has "
+        "missing labels (t4), so the two numbers cannot be compared.",
+    ),
+    "t1_seen_unseen": (
+        "Shows: with the union ground truth, one model on one test set scores 0.831 on the orig val "
+        "images whose duplicate group is also in orig train and 0.782 on the 857 images whose group "
+        "is not: the most direct measure of leakage in this study.",
+        "Does not show: that the gap is caused by leakage alone, since the unseen images may differ in "
+        "difficulty. With the original orig val labels the order is reversed (0.624 against 0.782), "
+        "because the missing labels fall on the images shared with train.",
+    ),
+    "t2_scoring_bug": (
+        "Shows: the same R1 detections score 0.652 per image, 0.597 record-wise and 0.586 with the "
+        "authors' full settings, so the scoring method alone moves mAP by up to 0.066.",
+        "Does not show: anything about leakage; it compares scoring methods on fixed detections.",
+    ),
+    "t3_same_images": (
+        "Shows: on v1 test, R1 (trained on orig) scores 0.865 and R2 (trained on v1) 0.776; on the "
+        "290 v1 test images neither model saw, R1 still leads, 0.800 against 0.772.",
+        "Does not show: a pure leakage effect. R1 trained on more images (14,922 against 11,612), the "
+        "unseen subset is small, and it excludes only near-duplicate groups, not whole sessions, so "
+        "photos from the same session can still be in both training sets.",
+    ),
+    "t4_missing_labels": (
+        "Shows: R1 scores 0.652 on orig val with its own labels and 0.828 when each image shared with "
+        "orig train gets the union of its train and val boxes, so missing labels in orig val cost "
+        "about 0.18 mAP.",
+        "Does not show: that the union ground truth is complete; it only repairs images present in "
+        "both original splits.",
+    ),
+    "t5_mixed": (
+        "Shows: R2 scores higher on the 260 v1 test images that hold both a real and a reflected "
+        "object (mAP_n 0.890) than on the rest (0.770).",
+        "Does not show: that R2 tells real from reflected without help from the photo style. All 260 "
+        "images come from sessions sess_00 (235) and sess_01 (25), whose other 1,065 photos are in v1 "
+        "train, so they are close to scenes the model was trained on.",
+    ),
+}
+
 SPLITS_ORDER = ("train", "val", "test")
 SOURCES_ORDER = ("phone", "web")
 VERSIONS_ORDER = ("v1", "v2")
@@ -202,6 +246,9 @@ def build_leakage_tables() -> Path:
         )
         sections.append("")
         sections.append(format_markdown_table(md_headers, md_rows, right_align_cols=right_align))
+        sections.append("")
+        for note in TABLE_NOTES[table_name]:
+            sections.append(f"- {note}")
         sections.append("")
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
