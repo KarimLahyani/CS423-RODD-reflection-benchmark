@@ -13,7 +13,13 @@ RODD (Wu et al., CVM 2025) is a benchmark where a detector must say whether each
 - **Label conflicts:** 5 images where the same box carries two different labels (excluded).
 - **Burst-shot leakage:** many phone photos were taken seconds apart; near-identical shots end up in different splits.
 
-This folder builds two clean splits of the 19,519 annotated images (32,468 boxes; 10 classes × {real, reflected}).
+This repository builds two clean splits of the 19,519 annotated images (32,468 boxes; 10 classes × {real, reflected})
+and uses them for three studies:
+
+1. **Leakage:** how much the original split and scoring inflate the reported scores (YOLOv10s trained on the original split and on v1).
+2. **Detector on v2:** a 20-class (real/reflected) and a 10-class YOLOv10s on the session-disjoint split, with an error analysis.
+3. **Classical baseline and cues:** HOG + linear SVM on the ground-truth boxes, a context test, and a test of whether
+   the photo alone (object hidden) gives away "reflected".
 
 | Split | Rule | Definition |
 |---|---|---|
@@ -32,25 +38,35 @@ data_prep/        building the clean splits
   splits/         split definitions (CSV) and supporting tables (groups, sessions, excluded images, stats)
   REPORT.md       full data report
 conversion/       export_yolo.py: splits → YOLO datasets in datasets/ (git-ignored)
-configs/          train.yaml: shared training settings
-colab/            train_colab.ipynb: trains the runs on a Colab GPU
-runs/             trained weights runs/<run>/weights/best.pt (git-ignored), used by predict_runs.py
-evaluation/       score.py (COCO scoring), make_gt.py, predict.py, test_score.py
-analysis/         leakage/: predict_runs.py → analyze.py → report_tables.py, bootstrap.py
-results/          leakage/: score tables, subsets, report tables (detections git-ignored)
-figures/          data/ (inspection sheets, label errors), leakage/ (result plots)
+configs/          train.yaml: shared YOLO training settings
+colab/            train_colab.ipynb: trains the orig and v1 runs on a Colab GPU
+runs/             trained weights runs/<run>/weights/best.pt (git-ignored)
+evaluation/       make_gt.py, predict.py (model → detections), score.py (detections → scores), test_score.py
+baselines/
+  hog_svm/        hog_svm.py: HOG + linear SVM on the ground-truth boxes (orig, v1, v2)
+analysis/
+  leakage/        predict_runs.py → analyze.py → report_tables.py, bootstrap.py
+  detector_v2/    M20 vs M10, error analysis, hand check of score.py, report tables and figures
+  classical/      shortcut.py (object hidden), context_crops.py (tight vs enlarged boxes),
+                  classical_experiments_colab.ipynb (runs all classical steps on Colab)
+results/          small result files only, one folder per study: leakage/, detector_v2/, classical/,
+                  each with a runs.csv (detections git-ignored)
+figures/          data/ (inspection sheets, label errors), leakage/, detector_v2/
 requirements.txt  install with: pip install -r requirements.txt
 ```
 
 ## Reproduce
 
+All commands run from the repository root.
+
 1. Download RODD from [github.com/jirouvan/ROD](https://github.com/jirouvan/ROD) and place it at `RODD/`
    (`RODD/images/`, `RODD/annotations/`).
 2. Check you have the same annotation files:
-   `cd RODD/annotations && sha256sum -c ../../data_prep/checks/original_annotations.sha256`
-3. From the repository root:
+   `(cd RODD/annotations && sha256sum -c ../../data_prep/checks/original_annotations.sha256)`
+3. Clean splits:
    ```
    pip install -r requirements.txt
+   mkdir -p data_prep/cache
    python data_prep/scripts/01_hash_images.py RODD data_prep/cache/hashes.csv
    python data_prep/scripts/02_merge.py
    python data_prep/scripts/03_group.py
@@ -62,6 +78,47 @@ requirements.txt  install with: pip install -r requirements.txt
    python data_prep/checks/check_v2.py
    ```
    Generated COCO files go to `data_prep/out/` (git-ignored, regenerable).
+4. YOLO datasets and ground truth for scoring (compare the printed label hashes with
+   [`conversion/README.md`](conversion/README.md)):
+   ```
+   python conversion/export_yolo.py
+   python evaluation/make_gt.py --all
+   python evaluation/test_score.py
+   ```
+5. Training: every run is `YOLO("yolov10s.pt").train(cfg="configs/train.yaml", data=..., seed=...)`
+   (50 epochs, SGD, patience 10). [`colab/train_colab.ipynb`](colab/train_colab.ipynb) does this for
+   `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}` (20 classes on orig and v1) and resumes after a disconnect.
+   The v2 runs, `r3_v2_s{0,1,2}_p50` (20 classes) and `r4_v2_s0_p50` (10 classes), add `patience=50`:
+   with patience 10 three of the four first v2 runs stopped after 11 epochs. All runs, kept and not,
+   are listed in `results/leakage/runs.csv` and `results/detector_v2/runs.csv`.
+6. Detections and scores for one model: `evaluation/predict.py` then `evaluation/score.py`
+   (options in [`evaluation/README.md`](evaluation/README.md)).
+7. Leakage study (needs the six `r1`/`r2` weights in `runs/` and a CUDA GPU for the predictions):
+   ```
+   python analysis/leakage/predict_runs.py
+   python analysis/leakage/analyze.py --detections results/leakage/detections
+   python analysis/leakage/bootstrap.py
+   python analysis/leakage/report_tables.py
+   ```
+   Details: [`analysis/leakage/README.md`](analysis/leakage/README.md).
+8. Detector on v2: run `evaluation/predict.py` for the four v2 runs on v2 val and test, writing
+   `results/detector_v2/detections/<run>__v2_{val,test}.json` (git-ignored), and score them with
+   `evaluation/score.py` into `results/detector_v2/scores/` (20-class runs with `--pick-conf` on val, then
+   `--conf` on test). The 10-class threshold comes from `analysis/detector_v2/pick_m10_conf.py`. Then run
+   `m20_vs_m10.py` and `error_analysis.py` in `analysis/detector_v2/` (inputs and outputs are listed at the
+   top of each script). `tables_figures.py` rebuilds every table in `results/detector_v2/report/` and the two
+   per-category figures; `failure_examples.png` also needs the drawn failure images, which are not in git.
+9. Classical baseline and cues:
+   ```
+   python baselines/hog_svm/hog_svm.py --datasets orig v1
+   python baselines/hog_svm/hog_svm.py --datasets v2 --c-grid 0.001 0.01 0.1
+   python analysis/classical/shortcut.py count --rodd RODD
+   python analysis/classical/shortcut.py svm --rodd RODD --datasets v1 v2
+   python analysis/classical/context_crops.py --features hog
+   python analysis/classical/context_crops.py --features resnet --device cuda
+   ```
+   Details, including why v2 uses a lower C grid: [`baselines/hog_svm/README.md`](baselines/hog_svm/README.md),
+   [`analysis/classical/README.md`](analysis/classical/README.md).
 
 ## Credits
 
