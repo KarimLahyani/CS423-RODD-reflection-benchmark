@@ -1,5 +1,5 @@
 """Independent check of the data-prep outputs (does NOT trust 05_verify.py).
-Usage (from Project/):  python3 data_prep/checks/check.py
+Usage (from the repository root):  python3 data_prep/checks/check.py
 Checks whatever stage exists so far; prints PASS/FAIL/SKIP per item."""
 import csv, json, os, re, hashlib, collections, subprocess
 R = "RODD"; C = "data_prep"; O = f"{C}/out"

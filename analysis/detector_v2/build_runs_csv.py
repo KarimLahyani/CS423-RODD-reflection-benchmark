@@ -83,7 +83,7 @@ def main():
 
         n_classes = 20 if "/20class/" in a["data"] else 10 if "/10class/" in a["data"] else None
         assert n_classes, f"{run}: cannot tell 10/20 classes from data={a['data']}"
-        machine = "Colab (own account)" if a["save_dir"].startswith("/content") else NOT_RECORDED
+        machine = "Colab" if a["save_dir"].startswith("/content") else NOT_RECORDED
         epochs_set, patience = int(a["epochs"]), int(a["patience"])
         finished_all = r["epochs_run"] == epochs_set
         early_stopped = not finished_all and r["epochs_run"] == r["best_epoch"] + patience

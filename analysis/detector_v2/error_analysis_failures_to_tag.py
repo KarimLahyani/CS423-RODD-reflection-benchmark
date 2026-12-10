@@ -3,7 +3,7 @@
 analysis/detector_v2/error_analysis_failures_to_tag.py
 
 Draws a random sample of 30 failures of r3_v2_s0_p50 on v2 TEST (at its val threshold) and writes a
-tagging sheet. The tags themselves are filled in BY HAND (Ahmad), not by this script.
+tagging sheet. The tags themselves are filled in BY HAND, not by this script.
 
 Sample (fixed random seed 0, at most one failure per image), from error_analysis_common.classify:
   8 wrong_nature, 6 wrong_category, 10 missed, 6 extra (poor_box or background)

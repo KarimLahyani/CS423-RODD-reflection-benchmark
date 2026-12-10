@@ -1,4 +1,4 @@
-"""Supervisor check for v2 (session-disjoint). Usage from Project/: python3 data_prep/checks/check_v2.py"""
+"""Check of the v2 split (session-disjoint). Usage from the repository root: python3 data_prep/checks/check_v2.py"""
 import json, re, os, csv, collections, datetime, subprocess
 O = "data_prep/out"; V = f"{O}/v2"; res = []
 def ok(n, c, i=""): res.append(("PASS" if c else "FAIL", n, i))

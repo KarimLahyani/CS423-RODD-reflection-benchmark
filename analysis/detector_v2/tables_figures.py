@@ -50,7 +50,7 @@ M20 = ["r3_v2_s0_p50", "r3_v2_s1_p50", "r3_v2_s2_p50"]
 M10 = "r4_v2_s0_p50"
 CATS = ["bowl", "apple", "mouse", "keyboard", "banana", "carrot", "cup", "orange", "chair", "book"]
 
-# Reference palette (dataviz skill, references/palette.md), light mode: categorical slots 1 and 2, text inks.
+# Plot palette, light mode: two series colours and text inks.
 SERIES_1, SERIES_2 = "#257de0", "#f47230"
 TEXT_1, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 

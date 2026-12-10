@@ -1,6 +1,6 @@
 # Chair-reflected: notes for the report (error analysis)
 
-Hand-written notes (Ahmad), from looking at images on 8 Dec 2026. The counts quoted here come from
+Hand-written notes, from looking at images on 8 Dec 2026. The counts quoted here come from
 `chair_reflected.csv` and `chair_reflected.json`, written by `analysis/detector_v2/error_analysis.py`
 (model r3_v2_s0_p50, threshold fixed on v2 val); cite those files, not this one, for numbers.
 
