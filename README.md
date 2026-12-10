@@ -41,7 +41,7 @@ data_prep/        building the clean splits
 conversion/       export_yolo.py: splits → YOLO datasets in datasets/ (git-ignored)
 configs/          train.yaml: shared YOLO training settings
 colab/            train_colab.ipynb: trains YOLO runs on a Colab GPU (all runs were trained on Colab)
-runs/             trained weights runs/<run>/weights/best.pt (git-ignored)
+runs/             trained weights runs/<run>/weights/best.pt (git-ignored; R1/R2 in the weights-r1-r2 release)
 evaluation/       make_gt.py, predict.py (model → detections), score.py (detections → scores), test_score.py
 baselines/
   hog_svm/        hog_svm.py: HOG + linear SVM on the ground-truth boxes (orig, v1, v2)
@@ -97,7 +97,9 @@ All commands run from the repository root.
    are listed in `results/leakage/runs.csv` and `results/detector_v2/runs.csv`.
 6. Detections and scores for one model: `evaluation/predict.py` then `evaluation/score.py`
    (options in [`evaluation/README.md`](evaluation/README.md)).
-7. Leakage study (needs the six `r1`/`r2` weights in `runs/` and a CUDA GPU for the predictions):
+7. Leakage study (needs the six `r1`/`r2` weights and a CUDA GPU for the predictions). The weights are in
+   the [`weights-r1-r2` release](https://github.com/KarimLahyani/CS423-RODD-reflection-benchmark/releases/tag/weights-r1-r2);
+   save each as `runs/<run>/weights/best.pt` (e.g. `r1_orig_s0.pt` → `runs/r1_orig_s0/weights/best.pt`):
    ```
    python analysis/leakage/predict_runs.py
    python analysis/leakage/analyze.py --detections results/leakage/detections
