@@ -9,6 +9,9 @@ Written by `analysis/detector_v2/tables_figures.py` from `results/detector_v2/`.
 | M20 r3_v2_s2_p50 | 0.18 | 0.369 | 0.489 | 0.405 | 0.443 | 0.583 | 0.507 | 0.778 | 0.674 | 0.722 | 0.373 | 0.237 | 0.290 |
 | M20 mean ± SD (3 seeds) |  | 0.369 ± 0.000 | 0.473 ± 0.014 | 0.398 ± 0.011 | 0.444 ± 0.006 | 0.568 ± 0.016 | 0.502 ± 0.009 | 0.746 ± 0.033 | 0.670 ± 0.021 | 0.705 ± 0.015 | 0.390 ± 0.015 | 0.210 ± 0.025 | 0.272 ± 0.018 |
 | M10 r4_v2_s0_p50 | 0.16 |  | 0.503 |  |  | 0.601 |  |  |  |  |  |  |  |
+| M10 r4_v2_s1_p50 | 0.25 |  | 0.517 |  |  | 0.667 |  |  |  |  |  |  |  |
+| M10 r4_v2_s2_p50 | 0.28 |  | 0.534 |  |  | 0.641 |  |  |  |  |  |  |  |
+| M10 mean ± SD (3 seeds) |  |  | 0.518 ± 0.016 |  |  | 0.636 ± 0.033 |  |  |  |  |  |  |  |
 
 - Validation numbers: P/R/F1 are tuned and scored on the same set. No per-category conclusions.
 - P/R/F1 status in the score files: tuned_and_scored_on_same_set.

@@ -7,3 +7,5 @@ r3_v2_s0_p50,M20,0,Colab,Tesla T4,219.8,64ea32f,50,50,24,used
 r3_v2_s1_p50,M20,1,Colab,Tesla T4,221.5,64ea32f,50,50,30,used
 r3_v2_s2_p50,M20,2,Colab,Tesla T4,220.7,64ea32f,50,50,41,used
 r4_v2_s0_p50,M10,0,Colab,Tesla T4,220.7,64ea32f,50,50,40,used
+r4_v2_s1_p50,M10,1,Colab,Tesla T4,220.8,d19bf91,50,50,1,used
+r4_v2_s2_p50,M10,2,Colab,Tesla T4,224.2,d19bf91,50,50,27,used

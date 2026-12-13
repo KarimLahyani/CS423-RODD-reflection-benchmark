@@ -7,10 +7,10 @@ Reads ONLY results/detector_v2/ (score JSONs, runs.csv, m20_vs_m10/, error_analy
 means and standard deviations over seeds.
 
 Tables -> results/detector_v2/report/  (each as .md and .csv)
-  t1_training_runs        all 8 runs from runs.csv (incl. the early-stopped ones)
-  t2_v2_test_results      R3 per seed and mean +- SD (sample SD, n=3), R4; mAP_cn/c/n, AP50, P/R/F1 at T
+  t1_training_runs        all 10 runs from runs.csv (incl. the early-stopped ones)
+  t2_v2_test_results      R3 and R4 per seed and mean +- SD (sample SD, n=3); mAP_cn/c/n, AP50, P/R/F1 at T
   t3_v2_val_results       same on v2 val (labelled: used for early stopping and for T)
-  t4_m20_vs_m10           mAP_c (mean, seed 0, M10), collapsed-pair diagnostic, reflected boxes detected
+  t4_m20_vs_m10           mAP_c (mean +- SD and per seed), collapsed-pair diagnostic, reflected boxes detected
   t5_error_counts         error types of R3 seed 0 on v2 test
   t6_nature_2x2           per category: real/reflected GT x real/reflected label (R3 seed 0, v2 test)
   t7_sess00               mAP_n on sess_00 vs rest of v2 val; real sess_00 boxes labelled reflected
@@ -19,7 +19,7 @@ Tables -> results/detector_v2/report/  (each as .md and .csv)
   t10_annotation_issues   sampled failures whose hand note reports a ground-truth problem
                           (note starts with "label error" or "missing label")
 Figures -> figures/detector_v2/
-  per_category_map_c.png        mAP_c per category: M20 mean +- SD vs M10 (v2 test)
+  per_category_map_c.png        mAP_c per category: mean +- SD of M20 and of M10 (v2 test)
   per_category_real_vs_refl.png AP (IoU .50:.95) per category for real and reflected, M20 mean +- SD
   failure_examples.png          one tagged failure per (first tag, error type) pair: the lowest id of each
                                 pair, so the examples follow a fixed rule and are not picked by hand.
@@ -47,7 +47,9 @@ RES = ROOT / "results" / "detector_v2"
 REP = RES / "report"
 FIG = ROOT / "figures" / "detector_v2"
 M20 = ["r3_v2_s0_p50", "r3_v2_s1_p50", "r3_v2_s2_p50"]
-M10 = "r4_v2_s0_p50"
+M10 = ["r4_v2_s0_p50", "r4_v2_s1_p50", "r4_v2_s2_p50"]
+M10_ADDED = ("M10 seeds 1 and 2 were trained and scored after the first test results (M20 seeds 0-2, M10 seed 0) were "
+             "known, with the same settings and rules; all three M10 seeds are reported.")
 CATS = ["bowl", "apple", "mouse", "keyboard", "banana", "carrot", "cup", "orange", "chair", "book"]
 
 # Plot palette, light mode: two series colours and text inks.
@@ -87,6 +89,11 @@ def write_table(name, title, header, rows, notes=()):
     return "\n".join(md)
 
 
+def epoch_1_notes():
+    return [f"{r['run']}: best.pt is the epoch-1 model; kept, because every run uses best.pt."
+            for r in read_csv(RES / "runs.csv") if r["status"] == "used" and r["best_epoch"] == "1"]
+
+
 # ---------------- tables ----------------
 def t1_runs():
     rows = read_csv(RES / "runs.csv")
@@ -95,11 +102,15 @@ def t1_runs():
             r["epochs_run"], r["best_epoch"], r["status"]] for r in rows]
     write_table("t1_training_runs", "Training runs (R3 = M20 on v2, R4 = M10 on v2)", header, out,
                 ["Patience 50 for the used runs is a deviation from configs/train.yaml (patience 10).",
-                 "The early-stopped runs are kept and reported but not scored."])
+                 "The early-stopped runs are kept and reported but not scored.", M10_ADDED]
+                + epoch_1_notes()
+                + [f"{r['run']}: {r['note'].split('; ', 1)[1]}." for r in rows if "resumed" in r["note"]]
+                + ["For M10, epoch 1 is already close to the best epoch on v2 val, so small val differences decide which "
+                   "epoch becomes best.pt (numbers: results/detector_v2/val_curve_summary.csv)."])
 
 
 def results_table(split, name, title, notes):
-    sc = {r: load(RES / "scores" / f"{r}__v2_{split}.json") for r in M20 + [M10]}
+    sc = {r: load(RES / "scores" / f"{r}__v2_{split}.json") for r in M20 + M10}
     header = ["model / run", "T", "mAP_cn", "mAP_c", "mAP_n", "AP50_cn", "AP50_c", "AP50_n",
               "real P", "real R", "real F1", "refl P", "refl R", "refl F1"]
 
@@ -119,42 +130,44 @@ def results_table(split, name, title, notes):
                 ms(g(lambda s: s["pr"]["real"]["precision"])), ms(g(lambda s: s["pr"]["real"]["recall"])),
                 ms(g(lambda s: s["pr"]["real"]["F1"])), ms(g(lambda s: s["pr"]["reflected"]["precision"])),
                 ms(g(lambda s: s["pr"]["reflected"]["recall"])), ms(g(lambda s: s["pr"]["reflected"]["F1"]))])
-    m10 = sc[M10]["metrics"]["c"]
-    t10 = load(RES / f"m10_threshold__{M10}__v2_val.json")["conf"]
-    out.append([f"M10 {M10}", t10, "", fmt(m10["mAP"]), "", "", fmt(m10["AP50"]), ""] + [""] * 6)
-    statuses = {s["pr_status"] for r, s in sc.items() if r != M10}
+    for r in M10:
+        m = sc[r]["metrics"]["c"]
+        out.append([f"M10 {r}", load(RES / f"m10_threshold__{r}__v2_val.json")["conf"], "", fmt(m["mAP"]), "", "",
+                    fmt(m["AP50"]), ""] + [""] * 6)
+    c10 = [sc[r]["metrics"]["c"] for r in M10]
+    out.append(["M10 mean ± SD (3 seeds)", "", "", ms([m["mAP"] for m in c10]), "", "", ms([m["AP50"] for m in c10]), ""]
+               + [""] * 6)
+    statuses = {s["pr_status"] for r, s in sc.items() if r not in M10}
     write_table(name, title, header, out, notes + [f"P/R/F1 status in the score files: {', '.join(sorted(statuses))}."])
 
 
 def t4_m20_vs_m10():
-    mc = read_csv(RES / "m20_vs_m10" / "map_c.csv")
+    mc = {(r["model"][:3], r["seed"]): r for r in read_csv(RES / "m20_vs_m10" / "map_c.csv")}
     cp = read_csv(RES / "m20_vs_m10" / "collapsed_pairs_diagnostic.csv")
     ds = read_csv(RES / "m20_vs_m10" / "detected_share.csv")
-    header = ["quantity", "M20 mean ± SD (3 seeds)", "M20 seed 0", "M10 seed 0"]
-    mean_row, s0_row, m10_row = mc
-    rows = [
-        ["mAP_c (IoU .50:.95)", f"{float(mean_row['mAP_c']):.3f} ± {float(mean_row['mAP_c_sd']):.3f}",
-         f"{float(s0_row['mAP_c']):.3f}", f"{float(m10_row['mAP_c']):.3f}"],
-        ["AP50_c", f"{float(mean_row['AP50_c']):.3f} ± {float(mean_row['AP50_c_sd']):.3f}",
-         f"{float(s0_row['AP50_c']):.3f}", f"{float(m10_row['AP50_c']):.3f}"],
-        ["mAP_c without collapsed pairs (diagnostic)", f"{float(cp[-1]['mAP_c_without_collapsed']):.3f}",
-         f"{float(cp[0]['mAP_c_without_collapsed']):.3f}", ""],
-        ["share of the mAP_c gap to M10 explained by collapsed pairs", f"{float(cp[-1]['share_of_gap_from_collapsed']):.1%}",
-         f"{float(cp[0]['share_of_gap_from_collapsed']):.1%}", ""],
-    ]
-    m20s = [d for d in ds if d["model"].startswith("M20")]
-    m10s = next(d for d in ds if d["model"].startswith("M10"))
-    rr = [float(d["reflected_share"]) for d in m20s]
-    rl = [float(d["reflected_share_labelled_reflected"]) for d in m20s]
-    rows += [
-        ["reflected GT boxes detected as objects (right category, IoU ≥ .5, score ≥ T)",
-         f"{statistics.mean(rr):.1%} ± {statistics.stdev(rr):.1%}", f"{rr[0]:.1%}", f"{float(m10s['reflected_share']):.1%}"],
-        ["... of which labelled 'reflected' (share of all reflected GT)",
-         f"{statistics.mean(rl):.1%} ± {statistics.stdev(rl):.1%}", f"{rl[0]:.1%}", "no nature output"],
-    ]
-    write_table("t4_m20_vs_m10", "M20 vs M10 on v2 test", header, rows,
-                ["M10 has one seed; 'M20 seed 0' is the like-for-like single-seed comparison.",
-                 "The collapsed-pair rows are a diagnostic, not an official score (see results/detector_v2/m20_vs_m10/summary.md)."])
+
+    def row(label, m, key):
+        mean = mc[(m, "mean of 3")]
+        return ([label, m, f"{float(mean[key]):.3f} ± {float(mean[key + '_sd']):.3f}"]
+                + [f"{float(mc[(m, str(i))][key]):.3f}" for i in range(3)])
+
+    def share(label, m, key):
+        # from the box counts, not from the rounded shares in the CSV
+        v = [int(d[key]) / int(d["reflected_gt"]) for d in ds if d["model"].startswith(m)]
+        assert len(v) == 3, (m, key)
+        return [label, m, f"{statistics.mean(v):.1%} ± {statistics.stdev(v):.1%}"] + [f"{x:.1%}" for x in v]
+
+    rows = [row(lab, m, k) for lab, k in (("mAP_c (IoU .50:.95)", "mAP_c"), ("AP50_c", "AP50_c")) for m in ("M20", "M10")]
+    rows.append(["mAP_c without collapsed pairs (diagnostic)", "M20"]
+                + [f"{float(x['mAP_c_without_collapsed']):.3f}" for x in [cp[-1]] + cp[:3]])
+    lab = "reflected GT boxes detected as objects (right category, IoU ≥ .5, score ≥ T)"
+    rows += [share(lab, "M20", "reflected_detected"), share(lab, "M10", "reflected_detected"),
+             share("... of which labelled 'reflected' (share of all reflected GT)", "M20", "reflected_detected_labelled_reflected")]
+    write_table("t4_m20_vs_m10", "M20 vs M10 on v2 test",
+                ["quantity", "model", "mean ± SD (3 seeds)", "seed 0", "seed 1", "seed 2"], rows,
+                [M10_ADDED] + epoch_1_notes()
+                + ["M10 has no nature output, so it cannot label a detection as reflected.",
+                   "The collapsed-pair row is a diagnostic, not an official score (see results/detector_v2/m20_vs_m10/summary.md)."])
 
 
 def simple_csv_table(src, name, title, notes=(), keep=None, rename=None):
@@ -263,11 +276,12 @@ def fig_map_c():
                  [r["category"] for r in rows],
                  [float(r["M20_mean"]) for r in rows], [float(r["M20_sd"]) for r in rows],
                  "M20 (20 classes), mean ± SD of 3 seeds",
-                 [float(r["M10"]) for r in rows], None, "M10 (10 classes), seed 0", "mAP_c")
+                 [float(r["M10_mean"]) for r in rows], [float(r["M10_sd"]) for r in rows],
+                 "M10 (10 classes), mean ± SD of 3 seeds", "mAP_c")
     write_table("f1_per_category_map_c_data", "Data of figures/detector_v2/per_category_map_c.png",
-                ["category", "M20 mean", "M20 SD", "M20 seed 0", "M10", "M10 − M20 mean"],
+                ["category", "M20 mean", "M20 SD", "M10 mean", "M10 SD", "M10 mean − M20 mean"],
                 [[r["category"], f"{float(r['M20_mean']):.3f}", f"{float(r['M20_sd']):.3f}",
-                  f"{float(r['M20_seed0']):.3f}", f"{float(r['M10']):.3f}", f"{float(r['M10_minus_M20_mean']):+.3f}"]
+                  f"{float(r['M10_mean']):.3f}", f"{float(r['M10_sd']):.3f}", f"{float(r['M10_minus_M20_mean']):+.3f}"]
                  for r in rows])
 
 
@@ -362,8 +376,8 @@ def fig_failure_examples(rows):
 
 def main():
     t1_runs()
-    results_table("test", "t2_v2_test_results", "Results on v2 test (scored once; T fixed on v2 val)",
-                  ["SD is the sample standard deviation over seeds 0, 1, 2.",
+    results_table("test", "t2_v2_test_results", "Results on v2 test (each run scored once; T fixed on v2 val)",
+                  ["SD is the sample standard deviation over seeds 0, 1, 2.", M10_ADDED] + epoch_1_notes() + [
                    "M10 has no nature output: only mAP_c; its T (from v2 val) is used for the share of reflected boxes it detects (t4).",
                    "v2 test has no image with both a real and a reflected object, and no phone photo with a real "
                    "object, so mAP_n on v2 test does not show that the model recognises reflections."])

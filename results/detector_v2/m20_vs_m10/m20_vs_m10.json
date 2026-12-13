@@ -1,127 +1,166 @@
 {
   "split": "v2_test",
-  "note": "test scored once; thresholds fixed on v2 val",
+  "note": "each run scored once on test; thresholds fixed on v2 val; M10 seeds 1 and 2 were added after the first test results were known, and all three M10 seeds are reported",
   "thresholds": {
     "r3_v2_s0_p50": 0.24,
     "r3_v2_s1_p50": 0.17,
     "r3_v2_s2_p50": 0.18,
-    "r4_v2_s0_p50": 0.16
+    "r4_v2_s0_p50": 0.16,
+    "r4_v2_s1_p50": 0.25,
+    "r4_v2_s2_p50": 0.28
   },
   "map_c": [
     {
-      "model": "M20 (R3) mean of 3 seeds",
+      "model": "M20 (R3)",
+      "seed": "mean of 3",
       "mAP_c": 0.6359969695954066,
       "mAP_c_sd": 0.011266204395719688,
       "AP50_c": 0.7118763503878132,
       "AP50_c_sd": 0.0041307724454474875
     },
     {
-      "model": "M20 (R3) seed 0",
+      "model": "M10 (R4)",
+      "seed": "mean of 3",
+      "mAP_c": 0.6385634243412905,
+      "mAP_c_sd": 0.037796638992532,
+      "AP50_c": 0.7241821012651068,
+      "AP50_c_sd": 0.028309752671929034
+    },
+    {
+      "model": "M20 (R3)",
+      "seed": 0,
       "mAP_c": 0.6236453804169954,
       "mAP_c_sd": "",
       "AP50_c": 0.7075733747924956,
       "AP50_c_sd": ""
     },
     {
-      "model": "M10 (R4) seed 0",
+      "model": "M20 (R3)",
+      "seed": 1,
+      "mAP_c": 0.6386363754811538,
+      "mAP_c_sd": "",
+      "AP50_c": 0.712245541418476,
+      "AP50_c_sd": ""
+    },
+    {
+      "model": "M20 (R3)",
+      "seed": 2,
+      "mAP_c": 0.6457091528880707,
+      "mAP_c_sd": "",
+      "AP50_c": 0.7158101349524679,
+      "AP50_c_sd": ""
+    },
+    {
+      "model": "M10 (R4)",
+      "seed": 0,
       "mAP_c": 0.680666200112632,
       "mAP_c_sd": "",
       "AP50_c": 0.7563529421327152,
       "AP50_c_sd": ""
+    },
+    {
+      "model": "M10 (R4)",
+      "seed": 1,
+      "mAP_c": 0.6075569812878723,
+      "mAP_c_sd": "",
+      "AP50_c": 0.7131186171858437,
+      "AP50_c_sd": ""
+    },
+    {
+      "model": "M10 (R4)",
+      "seed": 2,
+      "mAP_c": 0.6274670916233673,
+      "mAP_c_sd": "",
+      "AP50_c": 0.7030747444767618,
+      "AP50_c_sd": ""
     }
   ],
-  "M10_minus_M20_mean_mAP_c": 0.04466923051722538,
-  "M10_minus_M20_seed0_mAP_c": 0.05702081969563666,
+  "M10_minus_M20_mean_mAP_c": 0.002566454745883906,
+  "M10_minus_M20_mAP_c_by_seed": [
+    0.05702081969563666,
+    -0.03107939419328154,
+    -0.018242061264703402
+  ],
   "map_c_per_category": [
     {
       "category": "bowl",
       "M20_mean": 0.3439413404665565,
       "M20_sd": 0.022712619841633013,
-      "M20_seed0": 0.35634048994218187,
-      "M10": 0.3931509598160163,
-      "M10_minus_M20_mean": 0.04920961934945978,
-      "M10_minus_M20_seed0": 0.036810469873834406
+      "M10_mean": 0.29810544643238257,
+      "M10_sd": 0.09740098453703358,
+      "M10_minus_M20_mean": -0.04583589403417393
     },
     {
       "category": "apple",
       "M20_mean": 0.47472004237864784,
       "M20_sd": 0.02793906493905176,
-      "M20_seed0": 0.4465238035600326,
-      "M10": 0.4937726119710994,
-      "M10_minus_M20_mean": 0.01905256959245155,
-      "M10_minus_M20_seed0": 0.04724880841106682
+      "M10_mean": 0.4461524300226486,
+      "M10_sd": 0.06582268303573116,
+      "M10_minus_M20_mean": -0.02856761235599925
     },
     {
       "category": "mouse",
       "M20_mean": 0.591099865975689,
       "M20_sd": 0.040100381858039276,
-      "M20_seed0": 0.5853238452857973,
-      "M10": 0.7473897706045706,
-      "M10_minus_M20_mean": 0.1562899046288816,
-      "M10_minus_M20_seed0": 0.16206592531877329
+      "M10_mean": 0.6616705994493499,
+      "M10_sd": 0.09401702415785407,
+      "M10_minus_M20_mean": 0.07057073347366094
     },
     {
       "category": "keyboard",
       "M20_mean": 0.8849525049652086,
       "M20_sd": 0.02008642107603803,
-      "M20_seed0": 0.8879317464215872,
-      "M10": 0.8895359422010866,
-      "M10_minus_M20_mean": 0.004583437235877952,
-      "M10_minus_M20_seed0": 0.001604195779499329
+      "M10_mean": 0.869500952989544,
+      "M10_sd": 0.05165688634803961,
+      "M10_minus_M20_mean": -0.015451551975664612
     },
     {
       "category": "banana",
       "M20_mean": 0.6740674613937729,
       "M20_sd": 0.058340176442064,
-      "M20_seed0": 0.6104670258260695,
-      "M10": 0.795480089375482,
-      "M10_minus_M20_mean": 0.12141262798170904,
-      "M10_minus_M20_seed0": 0.1850130635494125
+      "M10_mean": 0.7535369176015194,
+      "M10_sd": 0.04097365330028601,
+      "M10_minus_M20_mean": 0.07946945620774648
     },
     {
       "category": "carrot",
       "M20_mean": 0.620331479239518,
       "M20_sd": 0.01143005613468479,
-      "M20_seed0": 0.6075486948469369,
-      "M10": 0.6442524883412748,
-      "M10_minus_M20_mean": 0.023921009101756763,
-      "M10_minus_M20_seed0": 0.036703793494337944
+      "M10_mean": 0.6196364435863448,
+      "M10_sd": 0.03332262078019088,
+      "M10_minus_M20_mean": -0.0006950356531731927
     },
     {
       "category": "cup",
       "M20_mean": 0.8343874500849807,
       "M20_sd": 0.015484826796057827,
-      "M20_seed0": 0.8246880505706321,
-      "M10": 0.8597333772621364,
-      "M10_minus_M20_mean": 0.02534592717715567,
-      "M10_minus_M20_seed0": 0.035045326691504286
+      "M10_mean": 0.8356582893646332,
+      "M10_sd": 0.022856319677452303,
+      "M10_minus_M20_mean": 0.001270839279652436
     },
     {
       "category": "orange",
       "M20_mean": 0.8066640602955297,
       "M20_sd": 0.00803820652368842,
-      "M20_seed0": 0.8053170211925011,
-      "M10": 0.8322238781789749,
-      "M10_minus_M20_mean": 0.02555981788344519,
-      "M10_minus_M20_seed0": 0.02690685698647377
+      "M10_mean": 0.8070797867465758,
+      "M10_sd": 0.041439507721939606,
+      "M10_minus_M20_mean": 0.000415726451046039
     },
     {
       "category": "chair",
       "M20_mean": 0.5174659146035726,
       "M20_sd": 0.009762739120664197,
-      "M20_seed0": 0.5067959785925872,
-      "M10": 0.5356191232492125,
-      "M10_minus_M20_mean": 0.01815320864563985,
-      "M10_minus_M20_seed0": 0.028823144656625277
+      "M10_mean": 0.5214242445742531,
+      "M10_sd": 0.014299887786982152,
+      "M10_minus_M20_mean": 0.003958329970680463
     },
     {
       "category": "book",
       "M20_mean": 0.6123395765505899,
       "M20_sd": 0.015116182867305705,
-      "M20_seed0": 0.6055171479316274,
-      "M10": 0.615503760126467,
-      "M10_minus_M20_mean": 0.003164183575877111,
-      "M10_minus_M20_seed0": 0.00998661219483965
+      "M10_mean": 0.5728691326456542,
+      "M10_sd": 0.03909889239530456,
+      "M10_minus_M20_mean": -0.039470443904935704
     }
   ],
   "detected_share": [
@@ -135,6 +174,34 @@
       "reflected_gt": 3172,
       "reflected_detected": 2213,
       "reflected_share": 0.6976670870113493,
+      "reflected_detected_labelled_reflected": "",
+      "reflected_share_labelled_reflected": "",
+      "real_detected_labelled_reflected": ""
+    },
+    {
+      "model": "M10 (R4)",
+      "run": "r4_v2_s1_p50",
+      "conf": 0.25,
+      "real_gt": 5417,
+      "real_detected": 4641,
+      "real_share": 0.8567472770906406,
+      "reflected_gt": 3172,
+      "reflected_detected": 2127,
+      "reflected_share": 0.6705548549810845,
+      "reflected_detected_labelled_reflected": "",
+      "reflected_share_labelled_reflected": "",
+      "real_detected_labelled_reflected": ""
+    },
+    {
+      "model": "M10 (R4)",
+      "run": "r4_v2_s2_p50",
+      "conf": 0.28,
+      "real_gt": 5417,
+      "real_detected": 4579,
+      "real_share": 0.8453018275798413,
+      "reflected_gt": 3172,
+      "reflected_detected": 1892,
+      "reflected_share": 0.5964691046658259,
       "reflected_detected_labelled_reflected": "",
       "reflected_share_labelled_reflected": "",
       "real_detected_labelled_reflected": ""
@@ -284,6 +351,206 @@
       "reflected_share": 0.7896995708154506
     },
     {
+      "run": "r4_v2_s1_p50",
+      "category": "bowl",
+      "real_gt": 137,
+      "real_detected": 85,
+      "real_share": 0.6204379562043796,
+      "reflected_gt": 187,
+      "reflected_detected": 45,
+      "reflected_share": 0.24064171122994651
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "apple",
+      "real_gt": 475,
+      "real_detected": 410,
+      "real_share": 0.8631578947368421,
+      "reflected_gt": 171,
+      "reflected_detected": 0,
+      "reflected_share": 0.0
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "mouse",
+      "real_gt": 197,
+      "real_detected": 194,
+      "real_share": 0.9847715736040609,
+      "reflected_gt": 572,
+      "reflected_detected": 396,
+      "reflected_share": 0.6923076923076923
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "keyboard",
+      "real_gt": 246,
+      "real_detected": 239,
+      "real_share": 0.9715447154471545,
+      "reflected_gt": 131,
+      "reflected_detected": 113,
+      "reflected_share": 0.8625954198473282
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "banana",
+      "real_gt": 519,
+      "real_detected": 456,
+      "real_share": 0.8786127167630058,
+      "reflected_gt": 563,
+      "reflected_detected": 421,
+      "reflected_share": 0.7477797513321492
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "carrot",
+      "real_gt": 1134,
+      "real_detected": 944,
+      "real_share": 0.8324514991181657,
+      "reflected_gt": 232,
+      "reflected_detected": 194,
+      "reflected_share": 0.8362068965517241
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "cup",
+      "real_gt": 517,
+      "real_detected": 464,
+      "real_share": 0.8974854932301741,
+      "reflected_gt": 330,
+      "reflected_detected": 304,
+      "reflected_share": 0.9212121212121213
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "orange",
+      "real_gt": 1276,
+      "real_detected": 1076,
+      "real_share": 0.8432601880877743,
+      "reflected_gt": 283,
+      "reflected_detected": 281,
+      "reflected_share": 0.9929328621908127
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "chair",
+      "real_gt": 311,
+      "real_detected": 293,
+      "real_share": 0.9421221864951769,
+      "reflected_gt": 237,
+      "reflected_detected": 1,
+      "reflected_share": 0.004219409282700422
+    },
+    {
+      "run": "r4_v2_s1_p50",
+      "category": "book",
+      "real_gt": 605,
+      "real_detected": 480,
+      "real_share": 0.7933884297520661,
+      "reflected_gt": 466,
+      "reflected_detected": 372,
+      "reflected_share": 0.7982832618025751
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "bowl",
+      "real_gt": 137,
+      "real_detected": 114,
+      "real_share": 0.8321167883211679,
+      "reflected_gt": 187,
+      "reflected_detected": 36,
+      "reflected_share": 0.1925133689839572
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "apple",
+      "real_gt": 475,
+      "real_detected": 382,
+      "real_share": 0.8042105263157895,
+      "reflected_gt": 171,
+      "reflected_detected": 0,
+      "reflected_share": 0.0
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "mouse",
+      "real_gt": 197,
+      "real_detected": 197,
+      "real_share": 1.0,
+      "reflected_gt": 572,
+      "reflected_detected": 248,
+      "reflected_share": 0.43356643356643354
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "keyboard",
+      "real_gt": 246,
+      "real_detected": 244,
+      "real_share": 0.991869918699187,
+      "reflected_gt": 131,
+      "reflected_detected": 112,
+      "reflected_share": 0.8549618320610687
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "banana",
+      "real_gt": 519,
+      "real_detected": 461,
+      "real_share": 0.8882466281310212,
+      "reflected_gt": 563,
+      "reflected_detected": 425,
+      "reflected_share": 0.7548845470692718
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "carrot",
+      "real_gt": 1134,
+      "real_detected": 859,
+      "real_share": 0.7574955908289241,
+      "reflected_gt": 232,
+      "reflected_detected": 184,
+      "reflected_share": 0.7931034482758621
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "cup",
+      "real_gt": 517,
+      "real_detected": 468,
+      "real_share": 0.9052224371373307,
+      "reflected_gt": 330,
+      "reflected_detected": 296,
+      "reflected_share": 0.896969696969697
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "orange",
+      "real_gt": 1276,
+      "real_detected": 1109,
+      "real_share": 0.8691222570532915,
+      "reflected_gt": 283,
+      "reflected_detected": 280,
+      "reflected_share": 0.9893992932862191
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "chair",
+      "real_gt": 311,
+      "real_detected": 307,
+      "real_share": 0.9871382636655949,
+      "reflected_gt": 237,
+      "reflected_detected": 0,
+      "reflected_share": 0.0
+    },
+    {
+      "run": "r4_v2_s2_p50",
+      "category": "book",
+      "real_gt": 605,
+      "real_detected": 438,
+      "real_share": 0.7239669421487603,
+      "reflected_gt": 466,
+      "reflected_detected": 311,
+      "reflected_share": 0.6673819742489271
+    },
+    {
       "run": "r3_v2_s0_p50",
       "category": "bowl",
       "real_gt": 137,
@@ -382,11 +649,213 @@
       "reflected_gt": 466,
       "reflected_detected": 380,
       "reflected_share": 0.8154506437768241
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "bowl",
+      "real_gt": 137,
+      "real_detected": 114,
+      "real_share": 0.8321167883211679,
+      "reflected_gt": 187,
+      "reflected_detected": 30,
+      "reflected_share": 0.16042780748663102
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "apple",
+      "real_gt": 475,
+      "real_detected": 405,
+      "real_share": 0.8526315789473684,
+      "reflected_gt": 171,
+      "reflected_detected": 0,
+      "reflected_share": 0.0
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "mouse",
+      "real_gt": 197,
+      "real_detected": 190,
+      "real_share": 0.9644670050761421,
+      "reflected_gt": 572,
+      "reflected_detected": 265,
+      "reflected_share": 0.4632867132867133
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "keyboard",
+      "real_gt": 246,
+      "real_detected": 244,
+      "real_share": 0.991869918699187,
+      "reflected_gt": 131,
+      "reflected_detected": 94,
+      "reflected_share": 0.7175572519083969
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "banana",
+      "real_gt": 519,
+      "real_detected": 463,
+      "real_share": 0.8921001926782274,
+      "reflected_gt": 563,
+      "reflected_detected": 427,
+      "reflected_share": 0.7584369449378331
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "carrot",
+      "real_gt": 1134,
+      "real_detected": 959,
+      "real_share": 0.845679012345679,
+      "reflected_gt": 232,
+      "reflected_detected": 145,
+      "reflected_share": 0.625
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "cup",
+      "real_gt": 517,
+      "real_detected": 477,
+      "real_share": 0.9226305609284333,
+      "reflected_gt": 330,
+      "reflected_detected": 285,
+      "reflected_share": 0.8636363636363636
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "orange",
+      "real_gt": 1276,
+      "real_detected": 1173,
+      "real_share": 0.9192789968652038,
+      "reflected_gt": 283,
+      "reflected_detected": 275,
+      "reflected_share": 0.9717314487632509
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "chair",
+      "real_gt": 311,
+      "real_detected": 302,
+      "real_share": 0.9710610932475884,
+      "reflected_gt": 237,
+      "reflected_detected": 3,
+      "reflected_share": 0.012658227848101266
+    },
+    {
+      "run": "r3_v2_s1_p50",
+      "category": "book",
+      "real_gt": 605,
+      "real_detected": 475,
+      "real_share": 0.7851239669421488,
+      "reflected_gt": 466,
+      "reflected_detected": 366,
+      "reflected_share": 0.7854077253218884
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "bowl",
+      "real_gt": 137,
+      "real_detected": 123,
+      "real_share": 0.8978102189781022,
+      "reflected_gt": 187,
+      "reflected_detected": 30,
+      "reflected_share": 0.16042780748663102
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "apple",
+      "real_gt": 475,
+      "real_detected": 402,
+      "real_share": 0.8463157894736842,
+      "reflected_gt": 171,
+      "reflected_detected": 0,
+      "reflected_share": 0.0
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "mouse",
+      "real_gt": 197,
+      "real_detected": 195,
+      "real_share": 0.9898477157360406,
+      "reflected_gt": 572,
+      "reflected_detected": 186,
+      "reflected_share": 0.32517482517482516
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "keyboard",
+      "real_gt": 246,
+      "real_detected": 244,
+      "real_share": 0.991869918699187,
+      "reflected_gt": 131,
+      "reflected_detected": 107,
+      "reflected_share": 0.816793893129771
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "banana",
+      "real_gt": 519,
+      "real_detected": 469,
+      "real_share": 0.9036608863198459,
+      "reflected_gt": 563,
+      "reflected_detected": 367,
+      "reflected_share": 0.6518650088809946
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "carrot",
+      "real_gt": 1134,
+      "real_detected": 932,
+      "real_share": 0.8218694885361552,
+      "reflected_gt": 232,
+      "reflected_detected": 132,
+      "reflected_share": 0.5689655172413793
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "cup",
+      "real_gt": 517,
+      "real_detected": 477,
+      "real_share": 0.9226305609284333,
+      "reflected_gt": 330,
+      "reflected_detected": 297,
+      "reflected_share": 0.9
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "orange",
+      "real_gt": 1276,
+      "real_detected": 1160,
+      "real_share": 0.9090909090909091,
+      "reflected_gt": 283,
+      "reflected_detected": 281,
+      "reflected_share": 0.9929328621908127
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "chair",
+      "real_gt": 311,
+      "real_detected": 301,
+      "real_share": 0.9678456591639871,
+      "reflected_gt": 237,
+      "reflected_detected": 0,
+      "reflected_share": 0.0
+    },
+    {
+      "run": "r3_v2_s2_p50",
+      "category": "book",
+      "real_gt": 605,
+      "real_detected": 480,
+      "real_share": 0.7933884297520661,
+      "reflected_gt": 466,
+      "reflected_detected": 401,
+      "reflected_share": 0.8605150214592274
     }
   ],
   "sha256": {
     "gt": "08f5fe65d554529e8adf9ad61dcc47727975c70b6534d9a505a5e5dc945f0915",
     "r4_v2_s0_p50": "92900b3318d3a3e5a9778f104e1267498cdfc9bebf4da4e3f40b667241d2f0f6",
+    "r4_v2_s1_p50": "93b3bf13ea69abaf92a1ede87b2a1238930d1e31026e9177e38b360a654de988",
+    "r4_v2_s2_p50": "9e280a35b810527aea61018de608682acab560fed7dbc0ea3a90fe5e959920c0",
     "r3_v2_s0_p50": "edcc40478159f50d0ba64360a18ae7ef53d8f198ac7a475e04c5bea8e84d5df2",
     "r3_v2_s1_p50": "059ab91caece5cab0a8ef4d3b22908c87b4e14dcf9c4dbd62a963053ee3af5f9",
     "r3_v2_s2_p50": "a1ba224a8a48ba2831241d022671ea7f8db8daf2eb007942279f772b7924970d"
@@ -403,9 +872,7 @@
       "mAP_c_without_collapsed": 0.6238509119100659,
       "gain": 0.0002055314930705654,
       "AP50_c_official": 0.7075733747924956,
-      "AP50_c_without_collapsed": 0.7090426500509723,
-      "gap_M10_minus_run": 0.05702081969563666,
-      "share_of_gap_from_collapsed": 0.0036044990964290372
+      "AP50_c_without_collapsed": 0.7090426500509723
     },
     {
       "run": "r3_v2_s1_p50",
@@ -418,9 +885,7 @@
       "mAP_c_without_collapsed": 0.6416816826555625,
       "gain": 0.0030453071744086513,
       "AP50_c_official": 0.712245541418476,
-      "AP50_c_without_collapsed": 0.716437105610945,
-      "gap_M10_minus_run": 0.042029824631478196,
-      "share_of_gap_from_collapsed": 0.07245586202441281
+      "AP50_c_without_collapsed": 0.716437105610945
     },
     {
       "run": "r3_v2_s2_p50",
@@ -433,9 +898,7 @@
       "mAP_c_without_collapsed": 0.6467007272456186,
       "gain": 0.0009915743575478198,
       "AP50_c_official": 0.7158101349524679,
-      "AP50_c_without_collapsed": 0.7172536309539568,
-      "gap_M10_minus_run": 0.03495704722456128,
-      "share_of_gap_from_collapsed": 0.028365506708218954
+      "AP50_c_without_collapsed": 0.7172536309539568
     },
     {
       "run": "mean of 3 seeds",
@@ -448,9 +911,7 @@
       "mAP_c_without_collapsed": 0.6374111072704156,
       "gain": 0.0014141376750090122,
       "AP50_c_official": "",
-      "AP50_c_without_collapsed": "",
-      "gap_M10_minus_run": 0.04466923051722538,
-      "share_of_gap_from_collapsed": 0.031657981537508054
+      "AP50_c_without_collapsed": ""
     }
   ],
   "collapsed_pairs_note": "Diagnostic, not an official score: mAP_c recomputed with score.py's evaluate_coco after dropping the lower-scoring detection of each collapsed pair (same category, other nature, IoU > 0.7). score.py and the official test scores are unchanged."

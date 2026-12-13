@@ -4,13 +4,14 @@ analysis/detector_v2/m20_vs_m10.py
 
 What the real/reflected output costs and buys, on v2 TEST (scored once, thresholds fixed on v2 val).
 
-Part 1, cost: mAP_c (category only, IoU 0.50:0.95) and AP50_c of M20 (R3, 3 seeds) against M10 (R4, seed 0),
+Part 1, cost: mAP_c (category only, IoU 0.50:0.95) and AP50_c of M20 (R3) against M10 (R4),
   overall and per category. Read from the score.py JSONs in results/detector_v2/scores/.
-  M10 has one seed, so M20 is shown both as mean +- SD over seeds 0-2 and as seed 0 alone.
+  Both models have seeds 0-2: mean +- sample SD, every seed on its own, and the difference per seed.
+  M10 seeds 1 and 2 were added after the first test results were known; all seeds are reported.
 
 Part 2, buy: share of GT boxes that a model DETECTS AS AN OBJECT (right category, IoU >= 0.5,
   score >= T), split by the GT box's nature (real / reflected).
-  - M10 at T = its val threshold (results/detector_v2/m10_threshold__r4_v2_s0_p50__v2_val.json).
+  - M10 seeds 0-2, each at its own val threshold (results/detector_v2/m10_threshold__<run>__v2_val.json).
     Its reflected share = how often a system without a nature output reports a reflection as an object.
   - M20 seeds 0-2 at their val thresholds (score JSON 'conf'), detections collapsed to id % 10, for
     comparison; for M20 we also count how many of those detected reflected boxes carry the
@@ -21,10 +22,11 @@ Part 2, buy: share of GT boxes that a model DETECTS AS AN OBJECT (right category
   totals equal those of score.py's own function on the same input.
 
 Writes results/detector_v2/m20_vs_m10/:
-  map_c.csv                 overall mAP_c / AP50_c per model
-  map_c_per_category.csv    per-category mAP_c: M20 mean, SD, seed 0, M10, difference
+  map_c.csv                 overall mAP_c / AP50_c: mean and SD per model, then every seed
+  map_c_per_category.csv    per-category mAP_c: mean and SD of M20 and M10, difference of the means
+  collapsed_pairs_diagnostic.csv   mAP_c of M20 with and without collapsed pairs
   detected_share.csv        per model: GT boxes detected as objects, real and reflected
-  detected_share_per_category.csv   same per category (M10 and M20 seed 0)
+  detected_share_per_category.csv   same per category, every run
   m20_vs_m10.json                   everything above plus thresholds and input hashes
 
 Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/m20_vs_m10.py
@@ -46,7 +48,7 @@ RES = ROOT / "results" / "detector_v2"
 OUT = RES / "m20_vs_m10"
 GT_PATH = ROOT / "datasets" / "gt" / "v2_test.json"
 M20 = ["r3_v2_s0_p50", "r3_v2_s1_p50", "r3_v2_s2_p50"]
-M10 = "r4_v2_s0_p50"
+M10 = ["r4_v2_s0_p50", "r4_v2_s1_p50", "r4_v2_s2_p50"]
 
 
 def load_json(p):
@@ -150,7 +152,7 @@ def drop_collapsed(dets):
     return keep, dropped
 
 
-def collapsed_pair_diagnostic(gt, sc, m10_map):
+def collapsed_pair_diagnostic(gt, sc):
     """mAP_c of each M20 seed with and without the lower-scoring member of each collapsed pair.
     DIAGNOSTIC ONLY: not an official score; the official test scores stay those of score.py."""
     rows = []
@@ -163,20 +165,16 @@ def collapsed_pair_diagnostic(gt, sc, m10_map):
         kept, dropped = drop_collapsed(dets)
         new = map_c(gt, kept)
         gain = new["mAP"] - official
-        gap = m10_map - official
         cp = sc[r]["collapsed_pairs"]
         rows.append({"run": r, "pairs_all_scores": cp["all"]["pairs"], "images_with_pairs": cp["all"]["images_with_pairs"],
                      "pairs_at_conf": cp["at_conf"]["pairs"], "detections": len(dets), "detections_dropped": dropped,
                      "mAP_c_official": official, "mAP_c_without_collapsed": new["mAP"], "gain": gain,
-                     "AP50_c_official": sc[r]["metrics"]["c"]["AP50"], "AP50_c_without_collapsed": new["AP50"],
-                     "gap_M10_minus_run": gap, "share_of_gap_from_collapsed": gain / gap if gap > 0 else ""})
+                     "AP50_c_official": sc[r]["metrics"]["c"]["AP50"], "AP50_c_without_collapsed": new["AP50"]})
     g = [x["gain"] for x in rows]
-    gaps = [x["gap_M10_minus_run"] for x in rows]
     rows.append({"run": "mean of 3 seeds", "pairs_all_scores": "", "images_with_pairs": "", "pairs_at_conf": "",
                  "detections": "", "detections_dropped": "", "mAP_c_official": statistics.mean(x["mAP_c_official"] for x in rows),
                  "mAP_c_without_collapsed": statistics.mean(x["mAP_c_without_collapsed"] for x in rows),
-                 "gain": statistics.mean(g), "AP50_c_official": "", "AP50_c_without_collapsed": "",
-                 "gap_M10_minus_run": statistics.mean(gaps), "share_of_gap_from_collapsed": statistics.mean(g) / statistics.mean(gaps)})
+                 "gain": statistics.mean(g), "AP50_c_official": "", "AP50_c_without_collapsed": ""})
     return rows
 
 
@@ -186,47 +184,46 @@ def main():
     cat_names = {c["id"]: c["name"][:-2] for c in gt["categories"] if c["id"] < 10}  # 'bowlor' -> 'bowl'
 
     # ---------- Part 1: mAP_c ----------
-    sc = {r: load_json(RES / "scores" / f"{r}__v2_test.json") for r in M20 + [M10]}
+    sc = {r: load_json(RES / "scores" / f"{r}__v2_test.json") for r in M20 + M10}
     for r, s in sc.items():
         assert s["options"]["gt"] == "v2_test.json", r
-    m20_map = [sc[r]["metrics"]["c"]["mAP"] for r in M20]
-    m20_ap50 = [sc[r]["metrics"]["c"]["AP50"] for r in M20]
-    m10_c = sc[M10]["metrics"]["c"]
-    overall = [
-        {"model": "M20 (R3) mean of 3 seeds", "mAP_c": statistics.mean(m20_map), "mAP_c_sd": statistics.stdev(m20_map),
-         "AP50_c": statistics.mean(m20_ap50), "AP50_c_sd": statistics.stdev(m20_ap50)},
-        {"model": "M20 (R3) seed 0", "mAP_c": m20_map[0], "mAP_c_sd": "", "AP50_c": m20_ap50[0], "AP50_c_sd": ""},
-        {"model": "M10 (R4) seed 0", "mAP_c": m10_c["mAP"], "mAP_c_sd": "", "AP50_c": m10_c["AP50"], "AP50_c_sd": ""},
-    ]
-    diff_mean = m10_c["mAP"] - statistics.mean(m20_map)
-    diff_s0 = m10_c["mAP"] - m20_map[0]
+    ms = statistics.mean, statistics.stdev
+    maps = {"M20 (R3)": [sc[r]["metrics"]["c"]["mAP"] for r in M20], "M10 (R4)": [sc[r]["metrics"]["c"]["mAP"] for r in M10]}
+    ap50 = {"M20 (R3)": [sc[r]["metrics"]["c"]["AP50"] for r in M20], "M10 (R4)": [sc[r]["metrics"]["c"]["AP50"] for r in M10]}
+    overall = [{"model": k, "seed": "mean of 3", "mAP_c": ms[0](maps[k]), "mAP_c_sd": ms[1](maps[k]),
+                "AP50_c": ms[0](ap50[k]), "AP50_c_sd": ms[1](ap50[k])} for k in maps]
+    overall += [{"model": k, "seed": i, "mAP_c": maps[k][i], "mAP_c_sd": "", "AP50_c": ap50[k][i], "AP50_c_sd": ""}
+                for k in maps for i in range(3)]
+    m20_mean, m10_mean = overall[0], overall[1]
+    diff_mean = m10_mean["mAP_c"] - m20_mean["mAP_c"]
+    diff_seed = [b - a for a, b in zip(maps["M20 (R3)"], maps["M10 (R4)"])]
 
     per_cat = []
     for c in range(10):
-        v = [sc[r]["metrics"]["c"]["per_class_mAP"][str(c)] for r in M20]
-        m10v = m10_c["per_class_mAP"][str(c)]
-        per_cat.append({"category": cat_names[c], "M20_mean": statistics.mean(v), "M20_sd": statistics.stdev(v),
-                        "M20_seed0": v[0], "M10": m10v, "M10_minus_M20_mean": m10v - statistics.mean(v),
-                        "M10_minus_M20_seed0": m10v - v[0]})
+        a, b = ([sc[r]["metrics"]["c"]["per_class_mAP"][str(c)] for r in runs] for runs in (M20, M10))
+        per_cat.append({"category": cat_names[c], "M20_mean": ms[0](a), "M20_sd": ms[1](a),
+                        "M10_mean": ms[0](b), "M10_sd": ms[1](b), "M10_minus_M20_mean": ms[0](b) - ms[0](a)})
 
-    # ---------- Part 1b: how much of the gap could come from collapsed pairs (diagnostic) ----------
-    collapsed = collapsed_pair_diagnostic(gt, sc, m10_c["mAP"])
+    # ---------- Part 1b: what collapsed pairs cost M20 (diagnostic) ----------
+    collapsed = collapsed_pair_diagnostic(gt, sc)
 
     # ---------- Part 2: detected share ----------
     thr = {r: sc[r]["conf"] for r in M20}
-    thr_file = RES / f"m10_threshold__{M10}__v2_val.json"
-    thr[M10] = load_json(thr_file)["conf"]
+    for r in M10:
+        t = load_json(RES / f"m10_threshold__{r}__v2_val.json")
+        assert t["run"] == r and t["split"] == "v2_val", r
+        thr[r] = t["conf"]
     shares, shares_cat, hashes = [], [], {"gt": sha(GT_PATH)}
-    for r in [M10] + M20:
+    for r in M10 + M20:
         dpath = RES / "detections" / f"{r}__v2_test.json"
         hashes[r] = sha(dpath)
         assert hashes[r] == sc[r]["dets_sha256"], f"{r}: detections changed since scoring"
         res = detected_share(gt, load_json(dpath), thr[r], cat_names)
         tot, det, lab = res["tot"], res["det"], res["det_labelled_refl"]
-        row = {"model": ("M10 (R4)" if r == M10 else "M20 (R3)"), "run": r, "conf": thr[r],
+        row = {"model": ("M10 (R4)" if r in M10 else "M20 (R3)"), "run": r, "conf": thr[r],
                "real_gt": tot[0], "real_detected": det[0], "real_share": det[0] / tot[0],
                "reflected_gt": tot[1], "reflected_detected": det[1], "reflected_share": det[1] / tot[1]}
-        if r != M10:
+        if r not in M10:
             row["reflected_detected_labelled_reflected"] = lab[1]
             row["reflected_share_labelled_reflected"] = lab[1] / tot[1]
             row["real_detected_labelled_reflected"] = lab[0]
@@ -235,13 +232,12 @@ def main():
             row["reflected_share_labelled_reflected"] = ""
             row["real_detected_labelled_reflected"] = ""
         shares.append(row)
-        if r in (M10, M20[0]):
-            for c in range(10):
-                shares_cat.append({"run": r, "category": cat_names[c],
-                                   "real_gt": tot[(0, c)], "real_detected": det[(0, c)],
-                                   "real_share": det[(0, c)] / tot[(0, c)] if tot[(0, c)] else "",
-                                   "reflected_gt": tot[(1, c)], "reflected_detected": det[(1, c)],
-                                   "reflected_share": det[(1, c)] / tot[(1, c)] if tot[(1, c)] else ""})
+        for c in range(10):
+            shares_cat.append({"run": r, "category": cat_names[c],
+                               "real_gt": tot[(0, c)], "real_detected": det[(0, c)],
+                               "real_share": det[(0, c)] / tot[(0, c)] if tot[(0, c)] else "",
+                               "reflected_gt": tot[(1, c)], "reflected_detected": det[(1, c)],
+                               "reflected_share": det[(1, c)] / tot[(1, c)] if tot[(1, c)] else ""})
 
     def write_csv(name, rows):
         with open(OUT / name, "w", newline="", encoding="utf-8") as fh:
@@ -256,9 +252,10 @@ def main():
     write_csv("detected_share.csv", shares)
     write_csv("detected_share_per_category.csv", shares_cat)
     (OUT / "m20_vs_m10.json").write_text(json.dumps({
-        "split": "v2_test", "note": "test scored once; thresholds fixed on v2 val",
+        "split": "v2_test", "note": ("each run scored once on test; thresholds fixed on v2 val; M10 seeds 1 and 2 were added "
+                                      "after the first test results were known, and all three M10 seeds are reported"),
         "thresholds": thr, "map_c": overall, "M10_minus_M20_mean_mAP_c": diff_mean,
-        "M10_minus_M20_seed0_mAP_c": diff_s0, "map_c_per_category": per_cat,
+        "M10_minus_M20_mAP_c_by_seed": diff_seed, "map_c_per_category": per_cat,
         "detected_share": shares, "detected_share_per_category": shares_cat, "sha256": hashes,
         "collapsed_pairs_diagnostic": collapsed,
         "collapsed_pairs_note": ("Diagnostic, not an official score: mAP_c recomputed with score.py's evaluate_coco "
@@ -269,48 +266,71 @@ def main():
     # ---------- print ----------
     for o in overall:
         sd = f" +- {o['mAP_c_sd']:.4f}" if o["mAP_c_sd"] != "" else ""
-        print(f"{o['model']:26s} mAP_c={o['mAP_c']:.4f}{sd}  AP50_c={o['AP50_c']:.4f}")
-    print(f"M10 - M20(mean) = {diff_mean:+.4f}   M10 - M20(seed 0) = {diff_s0:+.4f}")
-    print("per category mAP_c (M20 mean / M10 / diff):")
-    for p in per_cat:
-        print(f"  {p['category']:9s} {p['M20_mean']:.3f}+-{p['M20_sd']:.3f}  {p['M10']:.3f}  {p['M10_minus_M20_mean']:+.3f}")
-    print("GT boxes detected as objects (right category, IoU>=0.5, score>=T):")
-    for s in shares:
-        extra = (f"; of those labelled reflected: {s['reflected_detected_labelled_reflected']}"
-                 f" ({s['reflected_share_labelled_reflected']:.3f} of all reflected GT)") if s["run"] != M10 else ""
-        print(f"  {s['run']:14s} T={s['conf']}: real {s['real_detected']}/{s['real_gt']}={s['real_share']:.3f}  "
-              f"reflected {s['reflected_detected']}/{s['reflected_gt']}={s['reflected_share']:.3f}{extra}")
-    print("M10 per category, reflected detected share:")
-    for s in shares_cat:
-        if s["run"] == M10 and s["reflected_gt"]:
-            print(f"  {s['category']:9s} {s['reflected_detected']}/{s['reflected_gt']} = {s['reflected_share']:.3f}")
+        print(f"{o['model']} {o['seed']!s:9s} mAP_c={o['mAP_c']:.4f}{sd}  AP50_c={o['AP50_c']:.4f}")
+    print(f"M10 - M20 (means) = {diff_mean:+.4f}; by seed: " + ", ".join(f"{d:+.4f}" for d in diff_seed))
+    for q in per_cat:
+        print(f"  {q['category']:9s} M20 {q['M20_mean']:.3f}+-{q['M20_sd']:.3f}  M10 {q['M10_mean']:.3f}+-{q['M10_sd']:.3f}"
+              f"  {q['M10_minus_M20_mean']:+.3f}")
+    for x in shares:
+        print(f"  {x['run']:14s} T={x['conf']}: real {x['real_share']:.3f}  reflected {x['reflected_share']:.3f}")
+
     # ---------- written summary (summary.md) ----------
-    s0 = per_cat
-    m = collapsed[-1]
-    c0 = collapsed[0]
-    m10_share = shares[0]
+    curves = {r["run"]: r for r in csv.DictReader(open(RES / "val_curve_summary.csv", encoding="utf-8"))}
+    cv = [curves[r] for r in M10]
+
+    def rng(key):
+        v = [float(c[key]) for c in cv]
+        return f"{min(v):.3f}-{max(v):.3f}"
+
+    def pm(v):
+        return f"{ms[0](v):.1%} +- {ms[1](v):.1%}"
+
+    wins = sum(d > 0 for d in diff_seed)
+    smaller = abs(diff_mean) < m10_mean["mAP_c_sd"]
+    m10s, m20s = shares[:3], shares[3:]
     lines = [
         "# M20 vs M10: what the real/reflected output costs and buys (v2 test)",
         "",
-        "Written by `analysis/detector_v2/m20_vs_m10.py`. v2 test scored once; thresholds fixed on v2 val.",
+        "Written by `analysis/detector_v2/m20_vs_m10.py`. Each run scored once on v2 test; thresholds fixed on v2 val.",
         "",
         "## Cost: category detection (mAP_c, IoU 0.50:0.95)",
         "",
         "| model | mAP_c | AP50_c |", "|---|---|---|",
-        f"| M20 (R3), mean +- SD of seeds 0-2 | {overall[0]['mAP_c']:.4f} +- {overall[0]['mAP_c_sd']:.4f} | "
-        f"{overall[0]['AP50_c']:.4f} +- {overall[0]['AP50_c_sd']:.4f} |",
-        f"| M20 (R3), seed 0 | {overall[1]['mAP_c']:.4f} | {overall[1]['AP50_c']:.4f} |",
-        f"| M10 (R4), seed 0 | {overall[2]['mAP_c']:.4f} | {overall[2]['AP50_c']:.4f} |",
+    ]
+    for o in overall:
+        if o["mAP_c_sd"] != "":
+            lines.append(f"| {o['model']}, mean +- SD of seeds 0-2 | {o['mAP_c']:.4f} +- {o['mAP_c_sd']:.4f} | "
+                         f"{o['AP50_c']:.4f} +- {o['AP50_c_sd']:.4f} |")
+        else:
+            lines.append(f"| {o['model']}, seed {o['seed']} | {o['mAP_c']:.4f} | {o['AP50_c']:.4f} |")
+    lines += [
         "",
-        f"- M10 minus M20 mean of 3 seeds: {diff_mean:+.4f}.",
-        f"- M10 minus M20 seed 0 (same seed, the like-for-like single-seed comparison, since M10 has one seed): "
-        f"{diff_s0:+.4f}.",
-        f"- Per category, M10 is higher than M20 seed 0 in "
-        f"{sum(p['M10_minus_M20_seed0'] > 0 for p in s0)} of 10 categories and higher than the M20 mean in "
-        f"{sum(p['M10_minus_M20_mean'] > 0 for p in s0)} of 10 (map_c_per_category.csv).",
-        "- M10 has a single seed, so the gap has no error bar of its own; the M20 seed SD is the only spread measured.",
+        f"- M10 mean minus M20 mean: {diff_mean:+.4f}. This is {'smaller' if smaller else 'larger'} than the SD of the "
+        f"M10 seeds ({m10_mean['mAP_c_sd']:.4f})"
+        + (", so these runs do not show a difference in mAP_c between the two models." if smaller else "."),
+        "- By seed (M10 minus M20, seeds 0, 1, 2): " + ", ".join(f"{d:+.4f}" for d in diff_seed)
+        + f". M10 is higher in {wins} of 3.",
+        f"- Per category, the M10 mean is higher than the M20 mean in "
+        f"{sum(q['M10_minus_M20_mean'] > 0 for q in per_cat)} of 10 categories (map_c_per_category.csv).",
+        "- Three seeds per model is few: not finding a difference does not prove that there is none.",
         "",
-        "## How much of the gap could come from collapsed pairs (diagnostic)",
+        "## About the M10 seeds",
+        "",
+        "- Seeds 1 and 2 were trained and scored after the first test results (M20 seeds 0-2 and M10 seed 0) were known. "
+        "Settings, checkpoint rule (best.pt) and threshold rule are the same, the thresholds were fixed on v2 val before "
+        "their test scoring, and all three M10 seeds are reported.",
+    ]
+    lines += [f"- {c['run']}: best.pt is the epoch-1 model (val mAP50-95 {float(c['best']):.3f}). It was kept because every "
+              "run uses best.pt." for c in cv if c["best_epoch"] == "1"]
+    lines += [
+        f"- For M10, epoch 1 is already close to the best epoch on v2 val (mAP50-95, Ultralytics; ranges over the 3 seeds): "
+        f"{rng('epoch_1')} at epoch 1 against {rng('best')} at the best epoch. In between it drops to {rng('lowest')} "
+        f"(epochs {min(int(c['lowest_epoch']) for c in cv)}-{max(int(c['lowest_epoch']) for c in cv)}) and recovers; from "
+        f"epoch 20 on it stays between {min(float(c['min_epoch_20_on']) for c in cv):.3f} and "
+        f"{max(float(c['max_epoch_20_on']) for c in cv):.3f}. Small val differences therefore decide which epoch becomes "
+        "best.pt (val_curve_summary.csv).",
+        "",
+        "## What collapsed pairs cost M20 (diagnostic)",
         "",
         "A collapsed pair is a real and a reflected M20 detection of the same category on the same object "
         "(IoU > 0.7). After `id % 10` they are two same-class boxes, and the lower-scoring one counts as a false "
@@ -319,32 +339,33 @@ def main():
         "official mAP_c exactly, checked by the script). This is not an official score; score.py and the official "
         "test scores are unchanged.",
         "",
-        "| run | pairs (all scores) | detections dropped | mAP_c official | mAP_c without pairs | gain | gap M10-run | share of gap |",
-        "|---|---|---|---|---|---|---|---|",
+        "| run | pairs (all scores) | detections dropped | mAP_c official | mAP_c without pairs | gain |",
+        "|---|---|---|---|---|---|",
     ]
     for x in collapsed:
-        sh = f"{x['share_of_gap_from_collapsed']:.1%}" if x["share_of_gap_from_collapsed"] != "" else ""
         lines.append(f"| {x['run']} | {x['pairs_all_scores']} | {x['detections_dropped']} | {x['mAP_c_official']:.4f} | "
-                     f"{x['mAP_c_without_collapsed']:.4f} | {x['gain']:+.4f} | {x['gap_M10_minus_run']:+.4f} | {sh} |")
+                     f"{x['mAP_c_without_collapsed']:.4f} | {x['gain']:+.4f} |")
     lines += [
         "",
-        f"- Removing collapsed pairs would raise M20's mAP_c by {m['gain']:+.4f} on average "
-        f"({c0['gain']:+.4f} for seed 0): about {m['share_of_gap_from_collapsed']:.0%} of the mean gap to M10 "
-        f"({c0['share_of_gap_from_collapsed']:.0%} for seed 0). The rest of the gap is not explained by duplicates.",
+        f"- Removing collapsed pairs would raise M20's mAP_c by {collapsed[-1]['gain']:+.4f} on average. The gain is not "
+        "given as a share of the M10-M20 gap, because that gap is close to zero and the ratio would mean nothing."
+        if smaller else f"- Removing collapsed pairs would raise M20's mAP_c by {collapsed[-1]['gain']:+.4f} on average.",
         "",
         "## Buy: reflected boxes that a system without a nature output reports as objects",
         "",
-        f"- M10 at T = {m10_share['conf']} (fixed on v2 val) detects {m10_share['reflected_detected']} of "
-        f"{m10_share['reflected_gt']} reflected GT boxes ({m10_share['reflected_share']:.1%}) as ordinary objects "
-        f"(right category, IoU >= 0.5), against {m10_share['real_share']:.1%} of real boxes (detected_share.csv).",
+        "Share of GT boxes detected as objects (right category, IoU >= 0.5, score >= the run's T from v2 val):",
+        "",
+        "| run | T | real | reflected | reflected and labelled 'reflected' |", "|---|---|---|---|---|",
     ]
+    for x in shares:
+        lab = x["reflected_share_labelled_reflected"]
+        lines.append(f"| {x['run']} | {x['conf']} | {x['real_share']:.1%} | {x['reflected_share']:.1%} | "
+                     f"{'no nature output' if lab == '' else f'{lab:.1%}'} |")
+    for name, grp in (("M10", m10s), ("M20", m20s)):
+        lab = pm([x["reflected_share_labelled_reflected"] for x in grp]) if name == "M20" else "no nature output"
+        lines.append(f"| {name} mean +- SD | | {pm([x['real_share'] for x in grp])} | "
+                     f"{pm([x['reflected_share'] for x in grp])} | {lab} |")
     (OUT / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\nper category M10 - M20 seed 0:", ", ".join(f"{p['category']} {p['M10_minus_M20_seed0']:+.3f}" for p in per_cat))
-    print("collapsed-pair diagnostic:")
-    for x in collapsed:
-        print(f"  {x['run']:16s} dropped={x['detections_dropped']!s:>5} official={x['mAP_c_official']:.4f} "
-              f"without={x['mAP_c_without_collapsed']:.4f} gain={x['gain']:+.4f} gap={x['gap_M10_minus_run']:+.4f} "
-              f"share={x['share_of_gap_from_collapsed']}")
     print(f"wrote {OUT}")
 
 

@@ -7,3 +7,5 @@ r3_v2_s0_p50,R3,M20,v2,0,Colab,Tesla T4,219.8,64ea32f,yolov10s.pt,50,50,50,24,0.
 r3_v2_s1_p50,R3,M20,v2,1,Colab,Tesla T4,221.5,64ea32f,yolov10s.pt,50,50,50,30,0.4777,0.4037,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)
 r3_v2_s2_p50,R3,M20,v2,2,Colab,Tesla T4,220.7,64ea32f,yolov10s.pt,50,50,50,41,0.4843,0.4102,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)
 r4_v2_s0_p50,R4,M10,v2,0,Colab,Tesla T4,220.7,64ea32f,yolov10s.pt,50,50,50,40,0.6300,0.5311,used,rerun with patience 50 (deviation from configs/train.yaml patience 10)
+r4_v2_s1_p50,R4,M10,v2,1,Colab,Tesla T4,220.8,d19bf91,yolov10s.pt,50,50,50,1,0.6794,0.5380,used,"extra seed, trained after the first v2 test results were known; patience 50 (deviation from configs/train.yaml patience 10); best.pt is the epoch-1 model"
+r4_v2_s2_p50,R4,M10,v2,2,Colab,Tesla T4,224.2,d19bf91,"last.pt (own, resumed)",50,50,50,27,0.6637,0.5512,used,"extra seed, trained after the first v2 test results were known; patience 50 (deviation from configs/train.yaml patience 10); disconnected after epoch 43 and resumed from its own last.pt; minutes = 193.5 + 30.7 (parts added)"

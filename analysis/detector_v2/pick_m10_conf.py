@@ -2,7 +2,8 @@
 """
 analysis/detector_v2/pick_m10_conf.py
 
-Picks the confidence threshold T for the 10-class model M10 (R4) on v2 VAL ONLY.
+Picks the confidence threshold T for one run of the 10-class model M10 (R4) on v2 VAL ONLY.
+Each seed gets its own T, as for M20.
 
 Why a separate script: evaluation/score.py --pick-conf maximises mean(real F1, reflected F1), which
 needs a nature output; M10 has none, so score.py reports no precision/recall for --classes 10.
@@ -15,10 +16,10 @@ Rule (same grid and tie-break as score.py --pick-conf):
     overall TP / FP / FN.
   - T = 0.01, 0.02, ..., 0.99; keep the T with the highest overall F1, lowest T on ties.
 
-Writes results/detector_v2/m10_threshold__r4_v2_s0_p50__v2_val.json
+Writes results/detector_v2/m10_threshold__<run>__v2_val.json
 
 Usage (repo root):
-  .venv/Scripts/python.exe analysis/detector_v2/pick_m10_conf.py
+  .venv/Scripts/python.exe analysis/detector_v2/pick_m10_conf.py --run r4_v2_s0_p50
 """
 
 import argparse
@@ -32,15 +33,19 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "evaluation"))
 from score import compute_pr_at_threshold  # noqa: E402  (shared matching rule)
 
-RUN = "r4_v2_s0_p50"
+RUNS = ["r4_v2_s0_p50", "r4_v2_s1_p50", "r4_v2_s2_p50"]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gt", default=str(ROOT / "datasets" / "gt" / "v2_val.json"))
-    ap.add_argument("--dets", default=str(ROOT / "results" / "detector_v2" / "detections" / f"{RUN}__v2_val.json"))
-    ap.add_argument("--out", default=str(ROOT / "results" / "detector_v2" / f"m10_threshold__{RUN}__v2_val.json"))
+    ap.add_argument("--run", choices=RUNS, required=True)
+    ap.add_argument("--dets", default=None, help="default: results/detector_v2/detections/<run>__v2_val.json")
+    ap.add_argument("--out", default=None, help="default: results/detector_v2/m10_threshold__<run>__v2_val.json")
     args = ap.parse_args()
+    res = ROOT / "results" / "detector_v2"
+    args.dets = args.dets or str(res / "detections" / f"{args.run}__v2_val.json")
+    args.out = args.out or str(res / f"m10_threshold__{args.run}__v2_val.json")
     if "test" in Path(args.gt).name or "test" in Path(args.dets).name:
         raise SystemExit("This script picks the threshold on validation only; refusing a test file.")
 
@@ -66,7 +71,7 @@ def main():
             best = {"conf": t, **s}
 
     out = {
-        "run": RUN,
+        "run": args.run,
         "split": "v2_val",
         "rule": "max overall F1 (category match, IoU>=0.5, score>=T), T in 0.01..0.99, lowest T on ties",
         "conf": best["conf"],
@@ -81,7 +86,7 @@ def main():
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
     b = best
-    print(f"M10 {RUN} on v2 val: T = {b['conf']}  P={b['precision']:.4f} R={b['recall']:.4f} F1={b['F1']:.4f} "
+    print(f"M10 {args.run} on v2 val: T = {b['conf']}  P={b['precision']:.4f} R={b['recall']:.4f} F1={b['F1']:.4f} "
           f"(TP={b['TP']}, FP={b['FP']}, FN={b['FN']})")
     top = sorted(sweep, key=lambda s: -s["F1"])[:5]
     print("top 5 thresholds by F1:", ", ".join(f"{s['conf']}:{s['F1']:.4f}" for s in top))
