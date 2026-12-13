@@ -2,14 +2,15 @@
 """
 analysis/detector_v2/m20_vs_m10.py
 
-What the real/reflected output costs and buys, on v2 TEST (scored once, thresholds fixed on v2 val).
+Compares M20 (category + real/reflected output) with M10 (category only) on v2 TEST (each run scored
+once, thresholds fixed on v2 val).
 
-Part 1, cost: mAP_c (category only, IoU 0.50:0.95) and AP50_c of M20 (R3) against M10 (R4),
+Part 1, category detection: mAP_c (category only, IoU 0.50:0.95) and AP50_c of M20 (R3) against M10 (R4),
   overall and per category. Read from the score.py JSONs in results/detector_v2/scores/.
   Both models have seeds 0-2: mean +- sample SD, every seed on its own, and the difference per seed.
   M10 seeds 1 and 2 were added after the first test results were known; all seeds are reported.
 
-Part 2, buy: share of GT boxes that a model DETECTS AS AN OBJECT (right category, IoU >= 0.5,
+Part 2, reflected objects: share of GT boxes that a model DETECTS AS AN OBJECT (right category, IoU >= 0.5,
   score >= T), split by the GT box's nature (real / reflected).
   - M10 seeds 0-2, each at its own val threshold (results/detector_v2/m10_threshold__<run>__v2_val.json).
     Its reflected share = how often a system without a nature output reports a reflection as an object.
@@ -204,7 +205,7 @@ def main():
         per_cat.append({"category": cat_names[c], "M20_mean": ms[0](a), "M20_sd": ms[1](a),
                         "M10_mean": ms[0](b), "M10_sd": ms[1](b), "M10_minus_M20_mean": ms[0](b) - ms[0](a)})
 
-    # ---------- Part 1b: what collapsed pairs cost M20 (diagnostic) ----------
+    # ---------- Part 1b: collapsed pairs in M20 (diagnostic) ----------
     collapsed = collapsed_pair_diagnostic(gt, sc)
 
     # ---------- Part 2: detected share ----------
@@ -289,11 +290,24 @@ def main():
     smaller = abs(diff_mean) < m10_mean["mAP_c_sd"]
     m10s, m20s = shares[:3], shares[3:]
     lines = [
-        "# M20 vs M10: what the real/reflected output costs and buys (v2 test)",
+        "# M20 vs M10 on v2 test",
         "",
         "Written by `analysis/detector_v2/m20_vs_m10.py`. Each run scored once on v2 test; thresholds fixed on v2 val.",
         "",
-        "## Cost: category detection (mAP_c, IoU 0.50:0.95)",
+        "M20 has a category and a real/reflected output (20 classes); M10 has the category only (10 classes).",
+        "",
+        "## Conclusion",
+        "",
+        (f"- With 3 seeds each, M20 and M10 have about the same mAP_c: {m20_mean['mAP_c']:.3f} +- {m20_mean['mAP_c_sd']:.3f} "
+         f"against {m10_mean['mAP_c']:.3f} +- {m10_mean['mAP_c_sd']:.3f}. These runs show no measurable cost of the "
+         "real/reflected output for category detection." if smaller else
+         f"- mAP_c: M20 {m20_mean['mAP_c']:.3f} +- {m20_mean['mAP_c_sd']:.3f}, M10 {m10_mean['mAP_c']:.3f} +- "
+         f"{m10_mean['mAP_c_sd']:.3f}."),
+        f"- Seed 0 alone is not representative: there M10 is {diff_seed[0]:+.3f} against M20, while for seeds 1 and 2 the "
+        f"difference is {diff_seed[1]:+.3f} and {diff_seed[2]:+.3f}.",
+        "- Three seeds per model is few: not finding a difference does not prove that there is none.",
+        "",
+        "## Category detection (mAP_c, IoU 0.50:0.95)",
         "",
         "| model | mAP_c | AP50_c |", "|---|---|---|",
     ]
@@ -305,14 +319,13 @@ def main():
             lines.append(f"| {o['model']}, seed {o['seed']} | {o['mAP_c']:.4f} | {o['AP50_c']:.4f} |")
     lines += [
         "",
-        f"- M10 mean minus M20 mean: {diff_mean:+.4f}. This is {'smaller' if smaller else 'larger'} than the SD of the "
+        f"- Difference of the means (M10 minus M20): {diff_mean:+.4f}. This is {'smaller' if smaller else 'larger'} than the SD of the "
         f"M10 seeds ({m10_mean['mAP_c_sd']:.4f})"
         + (", so these runs do not show a difference in mAP_c between the two models." if smaller else "."),
-        "- By seed (M10 minus M20, seeds 0, 1, 2): " + ", ".join(f"{d:+.4f}" for d in diff_seed)
-        + f". M10 is higher in {wins} of 3.",
-        f"- Per category, the M10 mean is higher than the M20 mean in "
-        f"{sum(q['M10_minus_M20_mean'] > 0 for q in per_cat)} of 10 categories (map_c_per_category.csv).",
-        "- Three seeds per model is few: not finding a difference does not prove that there is none.",
+        "- By seed (M10 minus M20): " + ", ".join(f"seed {i} only {d:+.4f}" for i, d in enumerate(diff_seed))
+        + f". M10 is higher for {wins} of 3 seeds, M20 for {3 - wins} of 3.",
+        f"- Per category (means of 3 seeds), M10 is higher in {sum(q['M10_minus_M20_mean'] > 0 for q in per_cat)} and M20 in "
+        f"{sum(q['M10_minus_M20_mean'] < 0 for q in per_cat)} of 10 categories (map_c_per_category.csv).",
         "",
         "## About the M10 seeds",
         "",
@@ -330,7 +343,7 @@ def main():
         f"{max(float(c['max_epoch_20_on']) for c in cv):.3f}. Small val differences therefore decide which epoch becomes "
         "best.pt (val_curve_summary.csv).",
         "",
-        "## What collapsed pairs cost M20 (diagnostic)",
+        "## Collapsed pairs in M20 (diagnostic)",
         "",
         "A collapsed pair is a real and a reflected M20 detection of the same category on the same object "
         "(IoU > 0.7). After `id % 10` they are two same-class boxes, and the lower-scoring one counts as a false "
@@ -347,11 +360,10 @@ def main():
                      f"{x['mAP_c_without_collapsed']:.4f} | {x['gain']:+.4f} |")
     lines += [
         "",
-        f"- Removing collapsed pairs would raise M20's mAP_c by {collapsed[-1]['gain']:+.4f} on average. The gain is not "
-        "given as a share of the M10-M20 gap, because that gap is close to zero and the ratio would mean nothing."
-        if smaller else f"- Removing collapsed pairs would raise M20's mAP_c by {collapsed[-1]['gain']:+.4f} on average.",
+        f"- Without collapsed pairs, M20's mAP_c would change by {collapsed[-1]['gain']:+.4f} on average, against an SD of "
+        f"{m20_mean['mAP_c_sd']:.4f} between its seeds: the duplicates hardly affect mAP_c.",
         "",
-        "## Buy: reflected boxes that a system without a nature output reports as objects",
+        "## Reflected objects: detected, and labelled as reflected",
         "",
         "Share of GT boxes detected as objects (right category, IoU >= 0.5, score >= the run's T from v2 val):",
         "",
@@ -365,6 +377,16 @@ def main():
         lab = pm([x["reflected_share_labelled_reflected"] for x in grp]) if name == "M20" else "no nature output"
         lines.append(f"| {name} mean +- SD | | {pm([x['real_share'] for x in grp])} | "
                      f"{pm([x['reflected_share'] for x in grp])} | {lab} |")
+    refl_det = sum(x["reflected_detected"] for x in m20s)
+    refl_lab = sum(x["reflected_detected_labelled_reflected"] for x in m20s)
+    lines += [
+        "",
+        "- M10 reports every reflected object it detects as an ordinary object, because it has no real/reflected output.",
+        f"- M20 also labels its detections: {refl_lab / refl_det:.0%} of the reflected objects it detects are labelled "
+        f"reflected (3 seeds together, {refl_lab} of {refl_det}); the rest are labelled real.",
+        "- v2 test has no image with both a real and a reflected object, and no phone photo with a real object, so this "
+        "does not show that M20 recognises reflections as such.",
+    ]
     (OUT / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")
 

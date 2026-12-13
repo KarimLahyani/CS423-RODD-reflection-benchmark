@@ -14,6 +14,7 @@ Written by `analysis/detector_v2/tables_figures.py` from `results/detector_v2/`.
 | M10 mean ± SD (3 seeds) |  |  | 0.639 ± 0.038 |  |  | 0.724 ± 0.028 |  |  |  |  |  |  |  |
 
 - SD is the sample standard deviation over seeds 0, 1, 2.
+- Over 3 seeds each, M20 and M10 have about the same mAP_c on v2 test (difference of the means +0.003, smaller than the seed SD of M10, 0.038). Seed 0 alone is not representative.
 - M10 seeds 1 and 2 were trained and scored after the first test results (M20 seeds 0-2, M10 seed 0) were known, with the same settings and rules; all three M10 seeds are reported.
 - r4_v2_s1_p50: best.pt is the epoch-1 model; kept, because every run uses best.pt.
 - M10 has no nature output: only mAP_c; its T (from v2 val) is used for the share of reflected boxes it detects (t4).

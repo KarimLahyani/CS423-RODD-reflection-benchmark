@@ -1,8 +1,16 @@
-# M20 vs M10: what the real/reflected output costs and buys (v2 test)
+# M20 vs M10 on v2 test
 
 Written by `analysis/detector_v2/m20_vs_m10.py`. Each run scored once on v2 test; thresholds fixed on v2 val.
 
-## Cost: category detection (mAP_c, IoU 0.50:0.95)
+M20 has a category and a real/reflected output (20 classes); M10 has the category only (10 classes).
+
+## Conclusion
+
+- With 3 seeds each, M20 and M10 have about the same mAP_c: 0.636 +- 0.011 against 0.639 +- 0.038. These runs show no measurable cost of the real/reflected output for category detection.
+- Seed 0 alone is not representative: there M10 is +0.057 against M20, while for seeds 1 and 2 the difference is -0.031 and -0.018.
+- Three seeds per model is few: not finding a difference does not prove that there is none.
+
+## Category detection (mAP_c, IoU 0.50:0.95)
 
 | model | mAP_c | AP50_c |
 |---|---|---|
@@ -15,10 +23,9 @@ Written by `analysis/detector_v2/m20_vs_m10.py`. Each run scored once on v2 test
 | M10 (R4), seed 1 | 0.6076 | 0.7131 |
 | M10 (R4), seed 2 | 0.6275 | 0.7031 |
 
-- M10 mean minus M20 mean: +0.0026. This is smaller than the SD of the M10 seeds (0.0378), so these runs do not show a difference in mAP_c between the two models.
-- By seed (M10 minus M20, seeds 0, 1, 2): +0.0570, -0.0311, -0.0182. M10 is higher in 1 of 3.
-- Per category, the M10 mean is higher than the M20 mean in 5 of 10 categories (map_c_per_category.csv).
-- Three seeds per model is few: not finding a difference does not prove that there is none.
+- Difference of the means (M10 minus M20): +0.0026. This is smaller than the SD of the M10 seeds (0.0378), so these runs do not show a difference in mAP_c between the two models.
+- By seed (M10 minus M20): seed 0 only +0.0570, seed 1 only -0.0311, seed 2 only -0.0182. M10 is higher for 1 of 3 seeds, M20 for 2 of 3.
+- Per category (means of 3 seeds), M10 is higher in 5 and M20 in 5 of 10 categories (map_c_per_category.csv).
 
 ## About the M10 seeds
 
@@ -26,7 +33,7 @@ Written by `analysis/detector_v2/m20_vs_m10.py`. Each run scored once on v2 test
 - r4_v2_s1_p50: best.pt is the epoch-1 model (val mAP50-95 0.538). It was kept because every run uses best.pt.
 - For M10, epoch 1 is already close to the best epoch on v2 val (mAP50-95, Ultralytics; ranges over the 3 seeds): 0.513-0.538 at epoch 1 against 0.531-0.551 at the best epoch. In between it drops to 0.197-0.311 (epochs 3-4) and recovers; from epoch 20 on it stays between 0.492 and 0.551. Small val differences therefore decide which epoch becomes best.pt (val_curve_summary.csv).
 
-## What collapsed pairs cost M20 (diagnostic)
+## Collapsed pairs in M20 (diagnostic)
 
 A collapsed pair is a real and a reflected M20 detection of the same category on the same object (IoU > 0.7). After `id % 10` they are two same-class boxes, and the lower-scoring one counts as a false positive in mAP_c. M10 cannot produce such pairs. Diagnostic: drop the lower-scoring detection of each pair and recompute mAP_c with score.py's own `evaluate_coco` (the unchanged detections reproduce the official mAP_c exactly, checked by the script). This is not an official score; score.py and the official test scores are unchanged.
 
@@ -37,9 +44,9 @@ A collapsed pair is a real and a reflected M20 detection of the same category on
 | r3_v2_s2_p50 | 417 | 417 | 0.6457 | 0.6467 | +0.0010 |
 | mean of 3 seeds |  |  | 0.6360 | 0.6374 | +0.0014 |
 
-- Removing collapsed pairs would raise M20's mAP_c by +0.0014 on average. The gain is not given as a share of the M10-M20 gap, because that gap is close to zero and the ratio would mean nothing.
+- Without collapsed pairs, M20's mAP_c would change by +0.0014 on average, against an SD of 0.0113 between its seeds: the duplicates hardly affect mAP_c.
 
-## Buy: reflected boxes that a system without a nature output reports as objects
+## Reflected objects: detected, and labelled as reflected
 
 Share of GT boxes detected as objects (right category, IoU >= 0.5, score >= the run's T from v2 val):
 
@@ -53,3 +60,7 @@ Share of GT boxes detected as objects (right category, IoU >= 0.5, score >= the 
 | r3_v2_s2_p50 | 0.18 | 88.3% | 56.8% | 43.2% |
 | M10 mean +- SD | | 86.1% +- 1.8% | 65.5% +- 5.2% | no nature output |
 | M20 mean +- SD | | 87.3% +- 2.0% | 58.2% +- 1.4% | 44.1% +- 3.5% |
+
+- M10 reports every reflected object it detects as an ordinary object, because it has no real/reflected output.
+- M20 also labels its detections: 76% of the reflected objects it detects are labelled reflected (3 seeds together, 4199 of 5535); the rest are labelled real.
+- v2 test has no image with both a real and a reflected object, and no phone photo with a real object, so this does not show that M20 recognises reflections as such.

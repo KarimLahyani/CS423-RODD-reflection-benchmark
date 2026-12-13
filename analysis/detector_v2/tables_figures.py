@@ -89,6 +89,15 @@ def write_table(name, title, header, rows, notes=()):
     return "\n".join(md)
 
 
+def same_map_c_note():
+    """One sentence on M20 vs M10, from the 3-seed means in m20_vs_m10/map_c.csv."""
+    m = {r["model"][:3]: r for r in read_csv(RES / "m20_vs_m10" / "map_c.csv") if r["seed"] == "mean of 3"}
+    d = float(m["M10"]["mAP_c"]) - float(m["M20"]["mAP_c"])
+    assert abs(d) < float(m["M10"]["mAP_c_sd"]), "the models differ by more than the seed SD: rewrite this note"
+    return (f"Over 3 seeds each, M20 and M10 have about the same mAP_c on v2 test (difference of the means {d:+.3f}, smaller "
+            f"than the seed SD of M10, {float(m['M10']['mAP_c_sd']):.3f}). Seed 0 alone is not representative.")
+
+
 def epoch_1_notes():
     return [f"{r['run']}: best.pt is the epoch-1 model; kept, because every run uses best.pt."
             for r in read_csv(RES / "runs.csv") if r["status"] == "used" and r["best_epoch"] == "1"]
@@ -165,7 +174,7 @@ def t4_m20_vs_m10():
              share("... of which labelled 'reflected' (share of all reflected GT)", "M20", "reflected_detected_labelled_reflected")]
     write_table("t4_m20_vs_m10", "M20 vs M10 on v2 test",
                 ["quantity", "model", "mean ± SD (3 seeds)", "seed 0", "seed 1", "seed 2"], rows,
-                [M10_ADDED] + epoch_1_notes()
+                [same_map_c_note(), M10_ADDED] + epoch_1_notes()
                 + ["M10 has no nature output, so it cannot label a detection as reflected.",
                    "The collapsed-pair row is a diagnostic, not an official score (see results/detector_v2/m20_vs_m10/summary.md)."])
 
@@ -282,7 +291,8 @@ def fig_map_c():
                 ["category", "M20 mean", "M20 SD", "M10 mean", "M10 SD", "M10 mean − M20 mean"],
                 [[r["category"], f"{float(r['M20_mean']):.3f}", f"{float(r['M20_sd']):.3f}",
                   f"{float(r['M10_mean']):.3f}", f"{float(r['M10_sd']):.3f}", f"{float(r['M10_minus_M20_mean']):+.3f}"]
-                 for r in rows])
+                 for r in rows],
+                ["Means and sample SD of 3 seeds per model (error bars in the figure).", same_map_c_note()])
 
 
 def fig_real_vs_refl():
@@ -377,12 +387,13 @@ def fig_failure_examples(rows):
 def main():
     t1_runs()
     results_table("test", "t2_v2_test_results", "Results on v2 test (each run scored once; T fixed on v2 val)",
-                  ["SD is the sample standard deviation over seeds 0, 1, 2.", M10_ADDED] + epoch_1_notes() + [
+                  ["SD is the sample standard deviation over seeds 0, 1, 2.", same_map_c_note(), M10_ADDED] + epoch_1_notes() + [
                    "M10 has no nature output: only mAP_c; its T (from v2 val) is used for the share of reflected boxes it detects (t4).",
                    "v2 test has no image with both a real and a reflected object, and no phone photo with a real "
                    "object, so mAP_n on v2 test does not show that the model recognises reflections."])
     results_table("val", "t3_v2_val_results", "Results on v2 val (validation set: used for early stopping and for T)",
-                  ["Validation numbers: P/R/F1 are tuned and scored on the same set. No per-category conclusions."])
+                  ["Validation numbers: P/R/F1 are tuned and scored on the same set. No per-category conclusions.",
+                   "Do not compare M20 and M10 here: the mAP_c difference on v2 val does not appear on v2 test (t2, t4)."])
     t4_m20_vs_m10()
     simple_csv_table(RES / "error_analysis" / "error_counts.csv", "t5_error_counts", "Error types, R3 seed 0 on v2 test (T from v2 val)",
                      ["correct / wrong nature / wrong category / missed count GT boxes; duplicate / poor box / "

@@ -14,4 +14,5 @@ Written by `analysis/detector_v2/tables_figures.py` from `results/detector_v2/`.
 | M10 mean ± SD (3 seeds) |  |  | 0.518 ± 0.016 |  |  | 0.636 ± 0.033 |  |  |  |  |  |  |  |
 
 - Validation numbers: P/R/F1 are tuned and scored on the same set. No per-category conclusions.
+- Do not compare M20 and M10 here: the mAP_c difference on v2 val does not appear on v2 test (t2, t4).
 - P/R/F1 status in the score files: tuned_and_scored_on_same_set.

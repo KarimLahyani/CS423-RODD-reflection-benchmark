@@ -14,3 +14,6 @@ Written by `analysis/detector_v2/tables_figures.py` from `results/detector_v2/`.
 | chair | 0.517 | 0.010 | 0.521 | 0.014 | +0.004 |
 | apple | 0.475 | 0.028 | 0.446 | 0.066 | -0.029 |
 | bowl | 0.344 | 0.023 | 0.298 | 0.097 | -0.046 |
+
+- Means and sample SD of 3 seeds per model (error bars in the figure).
+- Over 3 seeds each, M20 and M10 have about the same mAP_c on v2 test (difference of the means +0.003, smaller than the seed SD of M10, 0.038). Seed 0 alone is not representative.
