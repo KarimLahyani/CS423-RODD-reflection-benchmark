@@ -28,7 +28,7 @@ Figures -> figures/detector_v2/
 
 t9, t10 and failure_examples.png are built only once tagging_sheet.csv has tags (filled in by hand).
 
-Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/tables_figures.py
+Usage (repo root):  python analysis/detector_v2/tables_figures.py
 """
 
 import collections

@@ -17,7 +17,7 @@ Every value is read from the run's own files in RUNS_DIR/<run>/ (default: ../run
   DONE.txt     GPU and git commit (written by the training notebook; only the _p50 runs have it)
 Values that no file records are written as "not recorded".
 
-Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/build_runs_csv.py [--runs-dir DIR]
+Usage (repo root):  python analysis/detector_v2/build_runs_csv.py [--runs-dir DIR]
 """
 
 import argparse

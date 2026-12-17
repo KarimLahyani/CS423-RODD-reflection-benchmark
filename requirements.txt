@@ -1,6 +1,6 @@
 # data_prep
 numpy>=1.24
-Pillow>=10.0
+Pillow>=10.1
 # evaluation
 pycocotools==2.0.11
 # training

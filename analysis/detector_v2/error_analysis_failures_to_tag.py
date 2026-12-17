@@ -16,7 +16,7 @@ Writes results/detector_v2/error_analysis/failures_to_tag/:
   tagging_sheet.csv    one row per failure; fill in the columns tag, second_tag, note
   README.md            the allowed tags
 
-Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/error_analysis_failures_to_tag.py
+Usage (repo root):  python analysis/detector_v2/error_analysis_failures_to_tag.py
 Re-running refuses to overwrite a sheet that already has tags in it.
 """
 

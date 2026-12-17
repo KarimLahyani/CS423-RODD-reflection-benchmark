@@ -12,7 +12,7 @@ Reads   datasets/gt/v2_test.json, results/detector_v2/detections/r3_v2_s0_p50__v
 Writes  figures/detector_v2/failure_examples_compact.png
         results/detector_v2/report/f4_failure_examples_compact_data.md (+ .csv): what each panel shows
 
-Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/failure_figure_compact.py
+Usage (repo root):  python analysis/detector_v2/failure_figure_compact.py
 """
 
 import csv

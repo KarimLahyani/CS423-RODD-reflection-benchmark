@@ -14,7 +14,7 @@ each step (`source_control.py` runs only as a script).
 ## Commands (from the repository root, RODD at `RODD/`)
 
 ```
-pip install scikit-learn scikit-image numpy Pillow pandas    # + torch torchvision for ResNet-18
+pip install -r requirements.txt
 python analysis/classical/shortcut.py count --rodd RODD
 python analysis/classical/shortcut.py svm --rodd RODD --datasets v1 v2
 python analysis/classical/context_crops.py --features hog

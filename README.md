@@ -60,6 +60,8 @@ requirements.txt  install with: pip install -r requirements.txt
 
 ## Reproduce
 
+Environment: Python 3.10 or newer (tested with 3.13), packages from `requirements.txt`. Steps 5, 7 and 8
+need a CUDA GPU with a CUDA build of PyTorch (see pytorch.org), or Google Colab with a T4 GPU.
 All commands run from the repository root.
 
 1. Download RODD from [github.com/jirouvan/ROD](https://github.com/jirouvan/ROD) and place it at `RODD/`
@@ -70,7 +72,6 @@ All commands run from the repository root.
 3. Clean splits:
    ```
    pip install -r requirements.txt
-   mkdir -p data_prep/cache
    python data_prep/scripts/01_hash_images.py RODD data_prep/cache/hashes.csv
    python data_prep/scripts/02_merge.py
    python data_prep/scripts/03_group.py
@@ -133,9 +134,10 @@ All commands run from the repository root.
    python analysis/detector_v2/tables_figures.py
    python analysis/detector_v2/failure_figure_compact.py
    ```
-   Inputs and outputs are listed at the top of each script. `tables_figures.py` rebuilds every table in
-   `results/detector_v2/report/` and the per-category figures. `failure_figure_compact.py` draws the report's
-   failure figure, `figures/detector_v2/failure_examples_compact.png`, from the hand tags in
+   Inputs and outputs are listed at the top of each script. `tables_figures.py` rebuilds the tables in
+   `results/detector_v2/report/` and the per-category figures; it skips `failure_examples.png` and its `f3` table,
+   which need the drawn failure images (not in git). `failure_figure_compact.py` draws the report's failure
+   figure, `figures/detector_v2/failure_examples_compact.png`, and its `f4` table from the hand tags in
    `results/detector_v2/error_analysis/failures_to_tag/tagging_sheet.csv`.
 9. Classical baseline and cues:
    ```
@@ -153,6 +155,9 @@ All commands run from the repository root.
 
 ## Credits
 
-Dataset and original code: Y. Wu, Z. Wang, Y. Wu, L. Huang, H. Zhou, S. Li,
-"Towards Reflected Object Detection: A Benchmark", CVM 2025 (arXiv:2407.05575),
-[github.com/jirouvan/ROD](https://github.com/jirouvan/ROD) (GPL-3.0). Used for coursework only.
+- Dataset and original code: Y. Wu, Z. Wang, Y. Wu, L. Huang, H. Zhou, S. Li,
+  "Towards Reflected Object Detection: A Benchmark", CVM 2025 (arXiv:2407.05575),
+  [github.com/jirouvan/ROD](https://github.com/jirouvan/ROD) (GPL-3.0). Used for coursework only.
+- Libraries and pretrained models: Ultralytics YOLOv10-S (`ultralytics`), ImageNet-pretrained ResNet-18
+  (`torchvision`), `pycocotools`, `scikit-learn`, `scikit-image`. All other code in this repository was
+  written by the team.

@@ -36,7 +36,7 @@ Example files (drawn with their GT boxes and looked at by eye):
    "chair-reflected" does not transfer to a different reflecting surface.
 3. **Possible label error.** In a6a17149-IMG_20240917_151131.jpg the box [646, 0, 255, 196] (x, y, w, h),
    labelled chair-reflected (class 18), covers a white stool standing on the pond edge that looks like a real
-   object, not a reflection. Not corrected (the GT stays as released); mention it as a suspected label error.
+   object, not a reflection. Not corrected (the GT stays as released); recorded as a suspected label error.
 4. **A second suspected label error, same pond scene.** In 416d5d2f-IMG_20240917_151135_3.jpg (failure f21 of
    the tagged sample, `failures_to_tag/tagging_sheet.csv`) the box labelled chair-reflected again covers the
    real stool on the pond edge, while the actual reflection in the water has a separate GT box. Not corrected

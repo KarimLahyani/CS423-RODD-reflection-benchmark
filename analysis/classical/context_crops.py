@@ -192,7 +192,6 @@ def extract(rodd, data, feature_types, cache_dir, device, workers, batch, pretra
     want_hog, want_cnn = "hog" in todo, "resnet" in todo
     cnn = ResNetFeatures(device, pretrained) if want_cnn else None
     n_box = len(labels)
-    hog_out = [None] * len(SCALES)
     cnn_out = [[] for _ in SCALES]
     hog_rows = [[] for _ in SCALES]
     pending = []  # (scale index, crop)

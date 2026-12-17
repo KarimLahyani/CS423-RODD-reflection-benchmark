@@ -10,7 +10,7 @@ Generates formatted report tables and dataset composition summaries:
           tables to results/leakage/report/.
 
 Usage:
-  .venv/Scripts/python.exe analysis/leakage/report_tables.py
+  python analysis/leakage/report_tables.py
 """
 
 import collections

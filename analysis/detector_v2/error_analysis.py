@@ -20,7 +20,7 @@ Outputs in results/detector_v2/error_analysis/:
   sess00_nature.csv               mAP_n (score.py) on sess_00 vs rest of v2 val, and share of real
                                   sess_00 boxes the model labels 'reflected' (seeds 0, 1, 2)
 
-Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/error_analysis.py
+Usage (repo root):  python analysis/detector_v2/error_analysis.py
 """
 
 import collections

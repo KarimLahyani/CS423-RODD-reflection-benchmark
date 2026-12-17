@@ -19,7 +19,7 @@ Rule (same grid and tie-break as score.py --pick-conf):
 Writes results/detector_v2/m10_threshold__<run>__v2_val.json
 
 Usage (repo root):
-  .venv/Scripts/python.exe analysis/detector_v2/pick_m10_conf.py --run r4_v2_s0_p50
+  python analysis/detector_v2/pick_m10_conf.py --run r4_v2_s0_p50
 """
 
 import argparse

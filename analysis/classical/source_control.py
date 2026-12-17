@@ -148,7 +148,6 @@ def part_mixed(files, file_idx, labels, feats):
     y = labels // 10
     fn = np.array(files)[file_idx]
     src = np.array([source_of(f) for f in fn])
-    per_image = Counter()
     natures = {}
     for f, n in zip(fn, y):
         natures.setdefault(f, set()).add(int(n))

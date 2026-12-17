@@ -57,7 +57,7 @@ Writes:
   results/detector_v2/score_hand_check/{toy_gt.json, toy_dets.json, score_out.json}
   results/detector_v2/score_hand_check/comparison.csv and comparison.md
 
-Run from the repository root:  .venv/Scripts/python.exe analysis/detector_v2/score_hand_check.py
+Run from the repository root:  python analysis/detector_v2/score_hand_check.py
 """
 
 import csv

@@ -30,7 +30,7 @@ Writes results/detector_v2/m20_vs_m10/:
   detected_share_per_category.csv   same per category, every run
   m20_vs_m10.json                   everything above plus thresholds and input hashes
 
-Usage (repo root):  .venv/Scripts/python.exe analysis/detector_v2/m20_vs_m10.py
+Usage (repo root):  python analysis/detector_v2/m20_vs_m10.py
 """
 
 import collections

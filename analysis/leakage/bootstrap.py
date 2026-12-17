@@ -10,7 +10,7 @@ Runs identity checks against results/leakage/t1, t3, and t5 CSVs (tolerance
 processes and writes results/leakage/report/bootstrap.csv and bootstrap.md.
 
 Usage:
-  .venv/Scripts/python.exe analysis/leakage/bootstrap.py [--resamples 1000]
+  python analysis/leakage/bootstrap.py [--resamples 1000]
 """
 
 import argparse

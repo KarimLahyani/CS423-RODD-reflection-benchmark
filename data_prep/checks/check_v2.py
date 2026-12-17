@@ -73,6 +73,6 @@ for L in buck.values():
             seen.add((a, b))
             if bin(hv[a] ^ hv[b]).count("1") <= 4 and a in T and b in T and T[a].date() == T[b].date(): strong += 1
 ok("no same-day cross-split phone pairs with dHash <= 4 (revisited scenes)", strong == 0, f"{strong}")
-ok("report has v2 section", "v2" in open("data_prep/REPORT.md").read())
+ok("report has v2 section", "v2" in open("data_prep/REPORT.md", encoding="utf-8").read())
 for st, nm, i in res: print(f"[{st}] {nm}" + (f"  ({i})" if i else ""))
 print("SUMMARY:", collections.Counter(r[0] for r in res))

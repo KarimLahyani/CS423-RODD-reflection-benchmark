@@ -33,6 +33,7 @@ if __name__ == "__main__":
     img_dir = os.path.join(root, "images")
     files = sorted(os.path.join(img_dir, f) for f in os.listdir(img_dir))
     num_workers = min(16, os.cpu_count() or 4)
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with Pool(num_workers) as p, open(out, "w", newline="") as fo:
         wr = csv.writer(fo); wr.writerow(["file_name", "sha256", "dhash", "width", "height"])
         for i, row in enumerate(p.imap(work, files, chunksize=64), 1):

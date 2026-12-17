@@ -24,3 +24,5 @@ desktop.ini
 datasets/
 runs/
 results/leakage/detections/
+results/detector_v2/detections/
+results/detector_v2/error_analysis/failures_to_tag/*.jpg
