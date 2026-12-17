@@ -18,8 +18,8 @@ and uses them for three studies:
 
 1. **Leakage:** how much the original split and scoring inflate the reported scores (YOLOv10s trained on the original split and on v1).
 2. **Detector on v2:** a 20-class (real/reflected) and a 10-class YOLOv10s on the session-disjoint split, with an error analysis.
-3. **Classical baseline and cues:** HOG + linear SVM on the ground-truth boxes, a context test, and a test of whether
-   the photo alone (object hidden) gives away "reflected".
+3. **Classical baseline and cues:** HOG + linear SVM on the ground-truth boxes, a context test, a test of whether
+   the photo alone (object hidden) gives away "reflected", and a source-controlled test on photos that hold both natures.
 
 | Split | Rule | Definition |
 |---|---|---|
@@ -33,7 +33,8 @@ Both are ~60 / 10 / 30 train / val / test. Full numbers, method and limitations:
 ```
 RODD/             the authors' dataset (git-ignored); download from github.com/jirouvan/ROD
 data_prep/        building the clean splits
-  scripts/        01_hash_images → 02_merge → 03_group → 04_split → build_v2_split → 05_verify → 06_export_splits
+  scripts/        01_hash_images → 02_merge → 03_group → 04_split → build_v2_split → 05_verify → 06_export_splits;
+                  make_contact_sheets.py (inspection sheets in figures/data/)
   checks/         independent checks (check.py for v1, check_v2.py for v2), audit_counts.py (duplicate counts)
                   + SHA-256 of the original annotation files
   splits/         split definitions (CSV) and supporting tables (groups, sessions, excluded images, stats)
@@ -41,7 +42,7 @@ data_prep/        building the clean splits
 conversion/       export_yolo.py: splits → YOLO datasets in datasets/ (git-ignored)
 configs/          train.yaml: shared YOLO training settings
 colab/            train_colab.ipynb: trains YOLO runs on a Colab GPU (all runs were trained on Colab)
-runs/             trained weights runs/<run>/weights/best.pt (git-ignored; R1/R2 in the weights-r1-r2 release)
+runs/             trained weights runs/<run>/weights/best.pt (git-ignored; R1/R2 in the weights-r1-r2 release, R3/R4 in weights-r3-r4)
 evaluation/       make_gt.py, predict.py (model → detections), score.py (detections → scores), test_score.py
 baselines/
   hog_svm/        hog_svm.py: HOG + linear SVM on the ground-truth boxes (orig, v1, v2)
@@ -49,7 +50,8 @@ analysis/
   leakage/        predict_runs.py → analyze.py → report_tables.py, bootstrap.py, mosaic_switch.py
   detector_v2/    M20 vs M10, error analysis, hand check of score.py, report tables and figures
   classical/      shortcut.py (object hidden), context_crops.py (tight vs enlarged boxes),
-                  classical_experiments_colab.ipynb (runs all classical steps on Colab)
+                  source_control.py (file-name rule, hidden object with ResNet-18, mixed photos),
+                  classical_experiments_colab.ipynb (runs the baseline, shortcut and context steps on Colab)
 results/          small result files only, one folder per study: leakage/, detector_v2/, classical/,
                   each with a runs.csv (detections git-ignored)
 figures/          data/ (inspection sheets, label errors), leakage/, detector_v2/
@@ -88,12 +90,13 @@ All commands run from the repository root.
    python evaluation/test_score.py
    ```
 5. Training: every run is `YOLO("yolov10s.pt").train(cfg="configs/train.yaml", data=..., seed=...)`
-   (50 epochs, SGD, patience 10). All runs were trained on a Colab T4 with
+   (50 epochs, SGD, patience 10 in `configs/train.yaml`). All runs were trained on a Colab T4 with
    [`colab/train_colab.ipynb`](colab/train_colab.ipynb), which resumes after a disconnect; its `RUNS` list
    holds `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}` (20 classes on orig and v1). For the v2 runs,
-   `r3_v2_s{0,1,2}_p50` (20 classes) and `r4_v2_s0_p50` (10 classes, `datasets/v2/10class`), add them to
+   `r3_v2_s{0,1,2}_p50` (20 classes) and `r4_v2_s{0,1,2}_p50` (10 classes, `datasets/v2/10class`), add them to
    `RUNS` and pass `patience=50`:
-   with patience 10 three of the four first v2 runs stopped after 11 epochs. All runs, kept and not,
+   with patience 10 three of the four first v2 runs stopped after 11 epochs. Their weights are in the
+   [`weights-r3-r4` release](https://github.com/KarimLahyani/CS423-RODD-reflection-benchmark/releases/tag/weights-r3-r4). All runs, kept and not,
    are listed in `results/leakage/runs.csv` and `results/detector_v2/runs.csv`.
 6. Detections and scores for one model: `evaluation/predict.py` then `evaluation/score.py`
    (options in [`evaluation/README.md`](evaluation/README.md)).
@@ -108,7 +111,8 @@ All commands run from the repository root.
    python analysis/leakage/mosaic_switch.py
    ```
    Details: [`analysis/leakage/README.md`](analysis/leakage/README.md).
-8. Detector on v2: run `evaluation/predict.py` for the four v2 runs on v2 val and test, writing
+8. Detector on v2 (needs the six `r3`/`r4` weights from the `weights-r3-r4` release, saved as
+   `runs/<run>/weights/best.pt`, and a CUDA GPU for the predictions): run `evaluation/predict.py` for the six v2 runs on v2 val and test, writing
    `results/detector_v2/detections/<run>__v2_{val,test}.json` (git-ignored), and score them with
    `evaluation/score.py` into `results/detector_v2/scores/` (20-class runs with `--pick-conf` on val, then
    `--conf` on test). The 10-class threshold comes from `analysis/detector_v2/pick_m10_conf.py`. Then run
@@ -123,7 +127,9 @@ All commands run from the repository root.
    python analysis/classical/shortcut.py svm --rodd RODD --datasets v1 v2
    python analysis/classical/context_crops.py --features hog
    python analysis/classical/context_crops.py --features resnet --device cuda
+   python analysis/classical/source_control.py --device cuda
    ```
+   The ResNet-18 steps fall back to the CPU (slower) when no GPU is found.
    Details, including why v2 uses a lower C grid: [`baselines/hog_svm/README.md`](baselines/hog_svm/README.md),
    [`analysis/classical/README.md`](analysis/classical/README.md).
 
