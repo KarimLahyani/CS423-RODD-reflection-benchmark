@@ -14,7 +14,7 @@ Part 2 (hidden object, ResNet): the shortcut test of shortcut.py with ResNet-18 
 Part 3 (mixed photos): box classifiers of context_crops.py (HOG and ResNet-18, tight and x2 crops)
   trained on v2 train. C is chosen on the v2 val boxes outside the mixed photos, then the classifiers
   are scored once on v2 test and on the 1,116 mixed photos of v2 val (sess_00). A second version
-  weights the training boxes so that the four (source, nature) groups count equally, which gives
+  weights the training boxes so that the three (source, nature) groups count equally, which gives
   the 289 phone real boxes of sess_01 the same weight as the rest.
 
 Features are cached in data_prep/cache/source_control/ (git-ignored).

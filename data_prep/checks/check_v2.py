@@ -1,15 +1,16 @@
 """Check of the v2 split (session-disjoint). Usage from the repository root: python3 data_prep/checks/check_v2.py"""
-import json, re, os, csv, collections, datetime, subprocess
+import json, re, os, csv, collections, datetime, hashlib
 O = "data_prep/out"; V = f"{O}/v2"; res = []
 def ok(n, c, i=""): res.append(("PASS" if c else "FAIL", n, i))
 need = ["train.json", "val.json", "test.json", "sessions.csv", "split_stats.csv",
         "test_cls.json", "test_state.json", "val_cls.json", "val_state.json"]
 miss = [f for f in need if not os.path.exists(f"{V}/{f}")]
 if miss: print("NOT READY, missing:", miss); raise SystemExit(2)
-out = subprocess.run(["sha256sum", "-c", "--quiet", "../../data_prep/checks/original_annotations.sha256"], cwd="RODD/annotations", capture_output=True, text=True)
-ok("original RODD annotations unchanged", out.returncode == 0)
-v1 = subprocess.run(["sha256sum", f"{O}/train.json", f"{O}/val.json", f"{O}/test.json"], capture_output=True, text=True).stdout.split()[::2]
-ok("v1 files unchanged", v1 == ["bedc8271d9b4092f1cfd74b3d40c8756e0184f5d2e2314ce167197896584dbbd", "ad5ee1f858a7e200d562d79985bc00420935dec43c76e3f5df1b622dc2d0413a", "73f748639891a350413694c384ff68fe69d1d1f2eac30cc4c9efd2e45ff40c8b"])
+sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+ok("original RODD annotations unchanged", all(sha(f"RODD/annotations/{f}") == h for h, f in (l.split() for l in open("data_prep/checks/original_annotations.sha256"))))
+# v1 files hashed with Windows line endings turned into "\n", so the check gives the same result on any OS
+v1 = [hashlib.sha256(open(f"{O}/{s}.json", "rb").read().replace(b"\r\n", b"\n")).hexdigest() for s in ["train", "val", "test"]]
+ok("v1 files unchanged", v1 == ["01f41b4d63973bdc6de157496d449b7284a53295801a632b28a433573ffa215f", "1c21cbada51b400da6070ac7cd7b1e4efb3864517dad79d64ceee07f15ee9893", "91f602fc579f334a7d68da0e6fde7fe484a67c84759fa8067009775bd9bec995"])
 gt = collections.defaultdict(set)
 for f in ["train", "val", "test"]:
     d = json.load(open(f"{O}/{f}.json")); im = {i["id"]: i["file_name"] for i in d["images"]}

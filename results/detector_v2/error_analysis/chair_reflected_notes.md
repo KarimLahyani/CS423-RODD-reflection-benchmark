@@ -1,4 +1,4 @@
-# Chair-reflected: notes for the report (error analysis)
+# Chair-reflected: error analysis notes
 
 Hand-written notes, from looking at images on 8 Dec 2026. The counts quoted here come from
 `chair_reflected.csv` and `chair_reflected.json`, written by `analysis/detector_v2/error_analysis.py`
@@ -41,9 +41,3 @@ Example files (drawn with their GT boxes and looked at by eye):
    the tagged sample, `failures_to_tag/tagging_sheet.csv`) the box labelled chair-reflected again covers the
    real stool on the pond edge, while the actual reflection in the water has a separate GT box. Not corrected
    either; listed in `results/detector_v2/report/t10_annotation_issues.md`.
-
-## For the report
-
-- State that v2 test has no image with both a real and a reflected object (`checks.json`).
-- Present chair-reflected as an example where val is misleading: one val session, same object and room as
-  training, and a test set with a different reflecting surface.

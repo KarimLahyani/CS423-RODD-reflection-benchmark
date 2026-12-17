@@ -1,16 +1,16 @@
 """Independent check of the data-prep outputs (does NOT trust 05_verify.py).
 Usage (from the repository root):  python3 data_prep/checks/check.py
 Checks whatever stage exists so far; prints PASS/FAIL/SKIP per item."""
-import csv, json, os, re, hashlib, collections, subprocess
+import csv, json, os, re, hashlib, collections
 R = "RODD"; C = "data_prep"; O = f"{C}/out"
 res = []
 def ok(name, cond, info=""): res.append(("PASS" if cond else "FAIL", name, info))
 def skip(name): res.append(("SKIP", name, "file missing"))
 
 # 0. originals untouched
-out = subprocess.run(["sha256sum", "-c", "--quiet", f"../../{C}/checks/original_annotations.sha256"],
-                     cwd=f"{R}/annotations", capture_output=True, text=True)
-ok("original RODD annotation files unchanged", out.returncode == 0, out.stdout.strip()[:200])
+bad = [f for h, f in (l.split() for l in open(f"{C}/checks/original_annotations.sha256"))
+       if hashlib.sha256(open(f"{R}/annotations/{f}", "rb").read()).hexdigest() != h]
+ok("original RODD annotation files unchanged", not bad, ", ".join(bad))
 ok("RODD/images still has 22838 files", len(os.listdir(f"{R}/images")) == 22838)
 
 # 1. hashes

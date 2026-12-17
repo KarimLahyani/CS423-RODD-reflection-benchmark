@@ -64,7 +64,8 @@ All commands run from the repository root.
 
 1. Download RODD from [github.com/jirouvan/ROD](https://github.com/jirouvan/ROD) and place it at `RODD/`
    (`RODD/images/`, `RODD/annotations/`).
-2. Check you have the same annotation files:
+2. Check you have the same annotation files (Linux, macOS or Git Bash; `data_prep/checks/check.py` in step 3
+   repeats this check in Python):
    `(cd RODD/annotations && sha256sum -c ../../data_prep/checks/original_annotations.sha256)`
 3. Clean splits:
    ```
@@ -91,11 +92,11 @@ All commands run from the repository root.
    ```
 5. Training: every run is `YOLO("yolov10s.pt").train(cfg="configs/train.yaml", data=..., seed=...)`
    (50 epochs, SGD, patience 10 in `configs/train.yaml`). All runs were trained on a Colab T4 with
-   [`colab/train_colab.ipynb`](colab/train_colab.ipynb), which resumes after a disconnect; its `RUNS` list
-   holds `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}` (20 classes on orig and v1). For the v2 runs,
-   `r3_v2_s{0,1,2}_p50` (20 classes) and `r4_v2_s{0,1,2}_p50` (10 classes, `datasets/v2/10class`), add them to
-   `RUNS` and pass `patience=50`:
-   with patience 10 three of the four first v2 runs stopped after 11 epochs. Their weights are in the
+   [`colab/train_colab.ipynb`](colab/train_colab.ipynb), which resumes after a disconnect. Each entry of its `RUNS`
+   list gives the run name, dataset, class set, seed and patience: `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}`
+   (20 classes on orig and v1, patience 10), then, commented out, the v2 runs `r3_v2_s{0,1,2}_p50` (20 classes)
+   and `r4_v2_s{0,1,2}_p50` (10 classes, `datasets/v2/10class`). The v2 runs use patience 50, because with
+   patience 10 three of the four first v2 runs stopped after 11 epochs. Their weights are in the
    [`weights-r3-r4` release](https://github.com/KarimLahyani/CS423-RODD-reflection-benchmark/releases/tag/weights-r3-r4). All runs, kept and not,
    are listed in `results/leakage/runs.csv` and `results/detector_v2/runs.csv`.
 6. Detections and scores for one model: `evaluation/predict.py` then `evaluation/score.py`
@@ -112,13 +113,30 @@ All commands run from the repository root.
    ```
    Details: [`analysis/leakage/README.md`](analysis/leakage/README.md).
 8. Detector on v2 (needs the six `r3`/`r4` weights from the `weights-r3-r4` release, saved as
-   `runs/<run>/weights/best.pt`, and a CUDA GPU for the predictions): run `evaluation/predict.py` for the six v2 runs on v2 val and test, writing
-   `results/detector_v2/detections/<run>__v2_{val,test}.json` (git-ignored), and score them with
-   `evaluation/score.py` into `results/detector_v2/scores/` (20-class runs with `--pick-conf` on val, then
-   `--conf` on test). The 10-class threshold comes from `analysis/detector_v2/pick_m10_conf.py`. Then run
-   `m20_vs_m10.py` and `error_analysis.py` in `analysis/detector_v2/` (inputs and outputs are listed at the
-   top of each script). `tables_figures.py` rebuilds every table in `results/detector_v2/report/` and the two
-   per-category figures; `failure_examples.png` also needs the drawn failure images, which are not in git.
+   `runs/<run>/weights/best.pt`, and a CUDA GPU for the predictions). For each run, here `r3_v2_s0_p50`:
+   ```
+   python evaluation/predict.py --weights runs/r3_v2_s0_p50/weights/best.pt --images datasets/v2/20class/images/val --out results/detector_v2/detections/r3_v2_s0_p50__v2_val.json
+   python evaluation/predict.py --weights runs/r3_v2_s0_p50/weights/best.pt --images datasets/v2/20class/images/test --out results/detector_v2/detections/r3_v2_s0_p50__v2_test.json
+   python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r3_v2_s0_p50__v2_val.json --classes 20 --pick-conf --out results/detector_v2/scores/r3_v2_s0_p50__v2_val.json
+   python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r3_v2_s0_p50__v2_test.json --classes 20 --conf 0.24 --out results/detector_v2/scores/r3_v2_s0_p50__v2_test.json
+   ```
+   `--conf` is the threshold picked on val (`conf` in the val score file: 0.24, 0.17 and 0.18 for seeds 0, 1
+   and 2). The `r4` runs are scored the same way with `--classes 10` and without `--pick-conf` or `--conf`;
+   their threshold comes from `pick_m10_conf.py`. Detections are git-ignored. Then:
+   ```
+   python analysis/detector_v2/pick_m10_conf.py --run r4_v2_s0_p50
+   python analysis/detector_v2/pick_m10_conf.py --run r4_v2_s1_p50
+   python analysis/detector_v2/pick_m10_conf.py --run r4_v2_s2_p50
+   python analysis/detector_v2/m20_vs_m10.py
+   python analysis/detector_v2/error_analysis.py
+   python analysis/detector_v2/score_hand_check.py
+   python analysis/detector_v2/tables_figures.py
+   python analysis/detector_v2/failure_figure_compact.py
+   ```
+   Inputs and outputs are listed at the top of each script. `tables_figures.py` rebuilds every table in
+   `results/detector_v2/report/` and the per-category figures. `failure_figure_compact.py` draws the report's
+   failure figure, `figures/detector_v2/failure_examples_compact.png`, from the hand tags in
+   `results/detector_v2/error_analysis/failures_to_tag/tagging_sheet.csv`.
 9. Classical baseline and cues:
    ```
    python baselines/hog_svm/hog_svm.py --datasets orig v1

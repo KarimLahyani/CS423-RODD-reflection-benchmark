@@ -6,3 +6,4 @@ shortcut_test_v1,v1,0,Google Colab,T4,,,0.01 0.1 1 10,whole image with boxes pai
 shortcut_test_v2,v2,0,Google Colab,T4,,,0.01 0.1 1 10,whole image with boxes painted grey; scored on v2 test; C=1
 context_hog,v1 v2,0,Google Colab,T4,,,0.01 0.1 1 10,tight / x1.5 / x2 crops with HOG; scored on v1 and v2 test
 context_resnet,v1 v2,0,Google Colab,T4,,,0.01 0.1 1 10,tight / x1.5 / x2 crops with ImageNet ResNet-18 features; scored on v1 and v2 test
+source_control,v1 v2,0,CPU,none,,,0.01 0.1 1 10,hidden object with ResNet-18 features (v1 and v2 test); box classifiers on v2 train scored on v2 test and the mixed photos of v2 val (sess_00); C=0.01 for all box classifiers

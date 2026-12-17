@@ -8,3 +8,8 @@ ultralytics==8.4.216
 # classical baseline (versions recorded in results/classical/*.json)
 scikit-learn==1.6.1
 scikit-image==0.25.2
+# figures
+matplotlib>=3.7
+# ResNet-18 features in analysis/classical (also installed with ultralytics)
+torch
+torchvision
