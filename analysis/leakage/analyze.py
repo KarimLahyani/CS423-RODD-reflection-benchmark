@@ -719,7 +719,8 @@ def make_figures(plot_data: dict, subset_info: dict) -> list[Path]:
             "seen_group": len(subset_info["subset_lists"]["orig_val_seen_group"]),
             "unseen_group": len(subset_info["subset_lists"]["orig_val_unseen_group"]),
         }
-        labels = [f"{k}\n(n={counts[k]:,})" for k in required_t1]
+        names = {"all": "All", "seen_group": "Seen by R1", "unseen_group": "Not seen by R1"}
+        labels = [f"{names[k]}\n(n={counts[k]:,})" for k in required_t1]
         means = [float(np.mean(t1_data[k])) for k in required_t1]
         x = np.arange(len(required_t1))
 
@@ -754,9 +755,8 @@ def make_figures(plot_data: dict, subset_info: dict) -> list[Path]:
 
         ax.set_xticks(x)
         ax.set_xticklabels(labels)
-        ax.set_xlabel("orig_val subset (union GT)")
-        ax.set_ylabel("mAP_cn (0.50:0.95)")
-        ax.set_title("r1 (trained on orig) on orig_val: seen vs unseen leakage groups")
+        ax.set_xlabel("Original test images (boxes of both files)")
+        ax.set_ylabel(r"mAP$_\mathrm{cn}$ (IoU 0.50:0.95)")
         ax.set_ylim(0.0, 1.10)
         ax.grid(axis="y", linestyle="--", alpha=0.35, zorder=1)
         ax.legend(loc="upper right", frameon=True)
@@ -790,11 +790,11 @@ def make_figures(plot_data: dict, subset_info: dict) -> list[Path]:
         fig, ax = plt.subplots(figsize=(6.8, 4.5), dpi=150)
         bars_r1 = ax.bar(
             x - width / 2.0, r1_means, width=width, color="#e45756", alpha=0.85,
-            label="r1_orig (trained on orig)", zorder=2,
+            label="R1 (trained on the original split)", zorder=2,
         )
         bars_r2 = ax.bar(
             x + width / 2.0, r2_means, width=width, color="#4c78a8", alpha=0.85,
-            label="r2_v1 (trained on v1)", zorder=2,
+            label="R2 (trained on v1)", zorder=2,
         )
 
         dot_labeled = False
@@ -826,10 +826,9 @@ def make_figures(plot_data: dict, subset_info: dict) -> list[Path]:
                 )
 
         ax.set_xticks(x)
-        ax.set_xticklabels([f"{s}\n(n={counts[s]:,})" for s in required_t3_subsets])
-        ax.set_xlabel("v1_test subset")
-        ax.set_ylabel("mAP_cn (0.50:0.95)")
-        ax.set_title("r1_orig vs r2_v1 on v1_test: all (r1 leaked) vs unseen_by_both")
+        names = {"all": "All v1-test images", "unseen_by_both": "Seen by neither model"}
+        ax.set_xticklabels([f"{names[s]}\n(n={counts[s]:,})" for s in required_t3_subsets])
+        ax.set_ylabel(r"mAP$_\mathrm{cn}$ (IoU 0.50:0.95)")
         ax.set_ylim(0.0, 1.15)
         ax.grid(axis="y", linestyle="--", alpha=0.35, zorder=1)
         ax.legend(loc="upper center", ncol=3, fontsize=8, frameon=True)
