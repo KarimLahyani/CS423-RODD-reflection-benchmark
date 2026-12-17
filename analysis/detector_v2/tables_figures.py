@@ -402,7 +402,7 @@ def main():
                      "Real/reflected label of matched boxes per category, R3 seed 0 on v2 test")
     simple_csv_table(RES / "error_analysis" / "sess00_nature.csv", "t7_sess00",
                      "Nature where the photo style cannot help: sess_00 vs rest of v2 val (VALIDATION SET)",
-                     ["sess_00: 1,116 phone photos that each contain a real and a reflected object."],
+                     ["sess_00: 1,117 phone photos, 1,116 of which contain both a real and a reflected object."],
                      keep=["run", "conf", "mAP_n_sess00", "mAP_n_rest", "sess00_real_gt", "sess00_real_found_labelled_real",
                            "sess00_real_found_labelled_refl", "sess00_real_missed", "share_real_labelled_refl_of_found_real"])
     simple_csv_table(RES / "error_analysis" / "chair_reflected.csv", "t8_chair_reflected",
