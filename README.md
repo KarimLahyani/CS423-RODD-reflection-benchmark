@@ -93,7 +93,7 @@ All commands run from the repository root.
    ```
 5. Training: every run is `YOLO("yolov10s.pt").train(cfg="configs/train.yaml", data=..., seed=...)`
    (50 epochs, SGD, patience 10 in `configs/train.yaml`). All runs were trained on a Colab T4 with
-   [`colab/train_colab.ipynb`](colab/train_colab.ipynb), which resumes after a disconnect. Each entry of its `RUNS`
+   [`colab/train_colab.ipynb`](colab/train_colab.ipynb) (it expects `RODD.zip` in `MyDrive/CS423_RODD/`), which resumes after a disconnect. Each entry of its `RUNS`
    list gives the run name, dataset, class set, seed and patience: `r1_orig_s{0,1,2}` and `r2_v1_s{0,1,2}`
    (20 classes on orig and v1, patience 10), then, commented out, the v2 runs `r3_v2_s{0,1,2}_p50` (20 classes)
    and `r4_v2_s{0,1,2}_p50` (10 classes, `datasets/v2/10class`). The v2 runs use patience 50, because with
@@ -114,16 +114,33 @@ All commands run from the repository root.
    ```
    Details: [`analysis/leakage/README.md`](analysis/leakage/README.md).
 8. Detector on v2 (needs the six `r3`/`r4` weights from the `weights-r3-r4` release, saved as
-   `runs/<run>/weights/best.pt`, and a CUDA GPU for the predictions). For each run, here `r3_v2_s0_p50`:
+   `runs/<run>/weights/best.pt`, and a CUDA GPU for the predictions). Detections for the six runs (POSIX
+   shell; in PowerShell, run the `predict.py` line by hand for each run and split):
    ```
-   python evaluation/predict.py --weights runs/r3_v2_s0_p50/weights/best.pt --images datasets/v2/20class/images/val --out results/detector_v2/detections/r3_v2_s0_p50__v2_val.json
-   python evaluation/predict.py --weights runs/r3_v2_s0_p50/weights/best.pt --images datasets/v2/20class/images/test --out results/detector_v2/detections/r3_v2_s0_p50__v2_test.json
+   for r in r3_v2_s0_p50 r3_v2_s1_p50 r3_v2_s2_p50 r4_v2_s0_p50 r4_v2_s1_p50 r4_v2_s2_p50; do
+     for s in val test; do
+       python evaluation/predict.py --weights runs/$r/weights/best.pt --images datasets/v2/20class/images/$s --out results/detector_v2/detections/${r}__v2_$s.json
+     done
+   done
+   ```
+   Scores: each R3 (20-class) run picks its threshold on val, which is then fixed for test (0.24, 0.17 and 0.18
+   for seeds 0, 1 and 2, the `conf` in the val score file); the R4 (10-class) runs are scored without a
+   threshold, which `pick_m10_conf.py` picks below:
+   ```
    python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r3_v2_s0_p50__v2_val.json --classes 20 --pick-conf --out results/detector_v2/scores/r3_v2_s0_p50__v2_val.json
    python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r3_v2_s0_p50__v2_test.json --classes 20 --conf 0.24 --out results/detector_v2/scores/r3_v2_s0_p50__v2_test.json
+   python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r3_v2_s1_p50__v2_val.json --classes 20 --pick-conf --out results/detector_v2/scores/r3_v2_s1_p50__v2_val.json
+   python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r3_v2_s1_p50__v2_test.json --classes 20 --conf 0.17 --out results/detector_v2/scores/r3_v2_s1_p50__v2_test.json
+   python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r3_v2_s2_p50__v2_val.json --classes 20 --pick-conf --out results/detector_v2/scores/r3_v2_s2_p50__v2_val.json
+   python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r3_v2_s2_p50__v2_test.json --classes 20 --conf 0.18 --out results/detector_v2/scores/r3_v2_s2_p50__v2_test.json
+   python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r4_v2_s0_p50__v2_val.json --classes 10 --out results/detector_v2/scores/r4_v2_s0_p50__v2_val.json
+   python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r4_v2_s0_p50__v2_test.json --classes 10 --out results/detector_v2/scores/r4_v2_s0_p50__v2_test.json
+   python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r4_v2_s1_p50__v2_val.json --classes 10 --out results/detector_v2/scores/r4_v2_s1_p50__v2_val.json
+   python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r4_v2_s1_p50__v2_test.json --classes 10 --out results/detector_v2/scores/r4_v2_s1_p50__v2_test.json
+   python evaluation/score.py --gt datasets/gt/v2_val.json --dets results/detector_v2/detections/r4_v2_s2_p50__v2_val.json --classes 10 --out results/detector_v2/scores/r4_v2_s2_p50__v2_val.json
+   python evaluation/score.py --gt datasets/gt/v2_test.json --dets results/detector_v2/detections/r4_v2_s2_p50__v2_test.json --classes 10 --out results/detector_v2/scores/r4_v2_s2_p50__v2_test.json
    ```
-   `--conf` is the threshold picked on val (`conf` in the val score file: 0.24, 0.17 and 0.18 for seeds 0, 1
-   and 2). The `r4` runs are scored the same way with `--classes 10` and without `--pick-conf` or `--conf`;
-   their threshold comes from `pick_m10_conf.py`. Detections are git-ignored. Then:
+   Detections are git-ignored. Then:
    ```
    python analysis/detector_v2/pick_m10_conf.py --run r4_v2_s0_p50
    python analysis/detector_v2/pick_m10_conf.py --run r4_v2_s1_p50
@@ -138,7 +155,10 @@ All commands run from the repository root.
    `results/detector_v2/report/` and the per-category figures; it skips `failure_examples.png` and its `f3` table,
    which need the drawn failure images (not in git). `failure_figure_compact.py` draws the report's failure
    figure, `figures/detector_v2/failure_examples_compact.png`, and its `f4` table from the hand tags in
-   `results/detector_v2/error_analysis/failures_to_tag/tagging_sheet.csv`.
+   `results/detector_v2/error_analysis/failures_to_tag/tagging_sheet.csv`. Two more scripts need files that
+   are not in the repository: `build_runs_csv.py --runs-dir DIR` rebuilds `results/detector_v2/runs.csv` from
+   the full training folders, and `error_analysis_failures_to_tag.py` redraws the 30 sampled failures for
+   tagging (it will not overwrite a tagging sheet that already holds tags).
 9. Classical baseline and cues:
    ```
    python baselines/hog_svm/hog_svm.py --datasets orig v1
@@ -149,7 +169,9 @@ All commands run from the repository root.
    python analysis/classical/context_crops.py --features resnet --device cuda
    python analysis/classical/source_control.py --device cuda
    ```
-   The ResNet-18 steps fall back to the CPU (slower) when no GPU is found.
+   The ResNet-18 steps fall back to the CPU (slower) when no GPU is found. On Colab,
+   `analysis/classical/classical_experiments_colab.ipynb` runs the baseline, shortcut and context steps; it
+   expects `RODD.zip` at the top of `MyDrive` (not in `MyDrive/CS423_RODD/` like the training notebook).
    Details, including why v2 uses a lower C grid: [`baselines/hog_svm/README.md`](baselines/hog_svm/README.md),
    [`analysis/classical/README.md`](analysis/classical/README.md).
 

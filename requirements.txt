@@ -10,6 +10,8 @@ scikit-learn==1.6.1
 scikit-image==0.25.2
 # figures
 matplotlib>=3.7
+# summary tables in analysis/classical/classical_experiments_colab.ipynb
+pandas
 # ResNet-18 features in analysis/classical (also installed with ultralytics)
 torch
 torchvision
